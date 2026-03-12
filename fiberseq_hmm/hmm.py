@@ -1,0 +1,453 @@
+"""Core HMM algorithms: forward, backward, Viterbi, Baum-Welch. All log-space.
+
+Vectorized with scipy.special.logsumexp for performance.
+"""
+
+import numpy as np
+from scipy.special import logsumexp
+
+
+def _get_trans_at(log_trans, t):
+    """Get transition matrix at step t. Handles both 2D (fixed) and 3D (per-step)."""
+    if log_trans.ndim == 3:
+        return log_trans[t]
+    return log_trans
+
+
+def _build_emit_seq(log_emit, observations):
+    """Build (T, n_states) emission log-probs for each time step.
+
+    Handles:
+        2D log_emit (n_states, n_obs): global emissions, index by observation
+        3D log_emit (T, n_states, n_obs): per-position emissions, index by observation
+    """
+    if log_emit.ndim == 2:
+        return log_emit[:, observations].T  # (T, n_states)
+    else:
+        # (T, n_states, n_obs) -> pick obs[t] for each t
+        T = len(observations)
+        return log_emit[np.arange(T), :, observations]  # (T, n_states)
+
+
+def forward(log_trans: np.ndarray, log_emit: np.ndarray,
+            log_init: np.ndarray, observations: np.ndarray) -> np.ndarray:
+    """Forward algorithm in log space.
+
+    Args:
+        log_trans: (n_states, n_states) or (T-1, n_states, n_states) log transition matrix
+        log_emit: (n_states, n_obs) log emission matrix
+        log_init: (n_states,) log initial probabilities
+        observations: (T,) integer observation sequence
+
+    Returns:
+        log_alpha: (T, n_states) forward log-probabilities
+    """
+    T = len(observations)
+    n_states = len(log_init)
+    log_alpha = np.full((T, n_states), -np.inf)
+
+    # Precompute log emission for each time step: (T, n_states)
+    log_emit_seq = _build_emit_seq(log_emit, observations)
+
+    log_alpha[0] = log_init + log_emit_seq[0]
+
+    for t in range(1, T):
+        lt = _get_trans_at(log_trans, t - 1)
+        # log_alpha[t-1] is (n_states,), lt is (n_states, n_states)
+        # For each j: logsumexp over i of (log_alpha[t-1, i] + lt[i, j])
+        # = logsumexp(log_alpha[t-1][:, None] + lt, axis=0)
+        log_alpha[t] = logsumexp(log_alpha[t - 1][:, np.newaxis] + lt, axis=0) + log_emit_seq[t]
+
+    return log_alpha
+
+
+def backward(log_trans: np.ndarray, log_emit: np.ndarray,
+             observations: np.ndarray) -> np.ndarray:
+    """Backward algorithm in log space."""
+    T = len(observations)
+    n_states = log_trans.shape[-1]
+    log_beta = np.full((T, n_states), -np.inf)
+
+    log_emit_seq = _build_emit_seq(log_emit, observations)
+
+    log_beta[T - 1] = 0.0
+
+    for t in range(T - 2, -1, -1):
+        lt = _get_trans_at(log_trans, t)
+        # For each i: logsumexp over j of (lt[i, j] + log_emit[j, obs[t+1]] + log_beta[t+1, j])
+        vals = lt + log_emit_seq[t + 1][np.newaxis, :] + log_beta[t + 1][np.newaxis, :]
+        log_beta[t] = logsumexp(vals, axis=1)
+
+    return log_beta
+
+
+def forward_backward(log_trans: np.ndarray, log_emit: np.ndarray,
+                     log_init: np.ndarray, observations: np.ndarray) -> np.ndarray:
+    """Compute posterior state probabilities via forward-backward."""
+    log_alpha = forward(log_trans, log_emit, log_init, observations)
+    log_beta = backward(log_trans, log_emit, observations)
+
+    log_gamma = log_alpha + log_beta
+    log_norm = logsumexp(log_gamma, axis=1, keepdims=True)
+    posteriors = np.exp(log_gamma - log_norm)
+
+    return posteriors
+
+
+def viterbi(log_trans: np.ndarray, log_emit: np.ndarray,
+            log_init: np.ndarray, observations: np.ndarray) -> tuple[np.ndarray, float]:
+    """Viterbi algorithm for MAP state sequence."""
+    T = len(observations)
+    n_states = len(log_init)
+
+    log_emit_seq = _build_emit_seq(log_emit, observations)
+
+    V = np.full((T, n_states), -np.inf)
+    backptr = np.zeros((T, n_states), dtype=np.int64)
+
+    V[0] = log_init + log_emit_seq[0]
+
+    for t in range(1, T):
+        lt = _get_trans_at(log_trans, t - 1)
+        # scores[i, j] = V[t-1, i] + lt[i, j]
+        scores = V[t - 1][:, np.newaxis] + lt
+        backptr[t] = np.argmax(scores, axis=0)
+        V[t] = scores[backptr[t], np.arange(n_states)] + log_emit_seq[t]
+
+    path = np.zeros(T, dtype=np.int64)
+    path[T - 1] = np.argmax(V[T - 1])
+    log_prob = V[T - 1, path[T - 1]]
+
+    for t in range(T - 2, -1, -1):
+        path[t] = backptr[t + 1, path[t + 1]]
+
+    return path, float(log_prob)
+
+
+def log_likelihood(log_alpha: np.ndarray) -> float:
+    """Total log-likelihood from the forward table (last row)."""
+    return float(logsumexp(log_alpha[-1]))
+
+
+def baum_welch(observations_list: list[np.ndarray],
+               log_trans: np.ndarray,
+               log_emit: np.ndarray,
+               log_init: np.ndarray,
+               max_iter: int = 100,
+               tol: float = 1e-4) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[float]]:
+    """Baum-Welch (EM) for parameter estimation with fixed transition matrix."""
+    n_states = len(log_init)
+    n_obs = log_emit.shape[1]
+    ll_history = []
+
+    for iteration in range(max_iter):
+        init_acc = np.full(n_states, -np.inf)
+        trans_acc = np.full((n_states, n_states), -np.inf)
+        emit_acc = np.full((n_states, n_obs), -np.inf)
+        total_ll = 0.0
+
+        for obs in observations_list:
+            T = len(obs)
+            if T == 0:
+                continue
+
+            log_alpha = forward(log_trans, log_emit, log_init, obs)
+            log_beta = backward(log_trans, log_emit, obs)
+            ll = log_likelihood(log_alpha)
+            total_ll += ll
+
+            # Posterior gamma (vectorized)
+            log_gamma = log_alpha + log_beta
+            log_norm = logsumexp(log_gamma, axis=1, keepdims=True)
+            log_gamma_normed = log_gamma - log_norm
+
+            # Accumulate initial state
+            init_acc = np.logaddexp(init_acc, log_gamma_normed[0])
+
+            # Accumulate transitions (xi) - vectorized over t
+            # log_xi[t, i, j] = log_alpha[t,i] + log_trans[i,j] + log_emit[j, obs[t+1]] + log_beta[t+1,j] - ll
+            log_emit_next = log_emit[:, obs[1:]]  # (n_states, T-1)
+            log_xi = (log_alpha[:-1, :, np.newaxis]  # (T-1, n_states, 1)
+                      + log_trans[np.newaxis, :, :]   # (1, n_states, n_states)
+                      + log_emit_next.T[:, np.newaxis, :]  # (T-1, 1, n_states)
+                      + log_beta[1:, np.newaxis, :]   # (T-1, 1, n_states)
+                      - ll)
+            # Sum over time: (n_states, n_states)
+            trans_acc = np.logaddexp(trans_acc, logsumexp(log_xi, axis=0))
+
+            # Accumulate emissions - vectorized
+            for o in range(n_obs):
+                mask = obs == o
+                if np.any(mask):
+                    contrib = logsumexp(log_gamma_normed[mask], axis=0)
+                    emit_acc[:, o] = np.logaddexp(emit_acc[:, o], contrib)
+
+        ll_history.append(total_ll)
+
+        if len(ll_history) >= 2 and abs(ll_history[-1] - ll_history[-2]) < tol:
+            break
+
+        # M-step
+        log_init = init_acc - logsumexp(init_acc)
+        log_trans = trans_acc - logsumexp(trans_acc, axis=1, keepdims=True)
+        log_emit = emit_acc - logsumexp(emit_acc, axis=1, keepdims=True)
+
+    return log_trans, log_emit, log_init, ll_history
+
+
+def baum_welch_distance(
+    observations_list: list[np.ndarray],
+    distances_list: list[np.ndarray],
+    log_emit: np.ndarray,
+    log_init: np.ndarray,
+    lam: float = 50.0,
+    max_iter: int = 100,
+    tol: float = 1e-4,
+) -> tuple[float, np.ndarray, np.ndarray, list[float]]:
+    """Baum-Welch with distance-dependent transitions.
+
+    Learns lambda (characteristic length scale) for:
+        P(stay | distance d) = exp(-d / lambda)
+    """
+    from .transitions import make_distance_log_transition_matrices
+
+    n_states = len(log_init)
+    n_obs = log_emit.shape[1]
+    ll_history = []
+
+    for iteration in range(max_iter):
+        init_acc = np.full(n_states, -np.inf)
+        emit_acc = np.full((n_states, n_obs), -np.inf)
+        total_ll = 0.0
+
+        for obs, distances in zip(observations_list, distances_list):
+            T = len(obs)
+            if T == 0:
+                continue
+
+            log_trans_seq = make_distance_log_transition_matrices(distances, lam)
+            log_alpha = forward(log_trans_seq, log_emit, log_init, obs)
+            log_beta = backward(log_trans_seq, log_emit, obs)
+            ll = log_likelihood(log_alpha)
+            total_ll += ll
+
+            log_gamma = log_alpha + log_beta
+            log_norm = logsumexp(log_gamma, axis=1, keepdims=True)
+            log_gamma_normed = log_gamma - log_norm
+
+            init_acc = np.logaddexp(init_acc, log_gamma_normed[0])
+
+            for o in range(n_obs):
+                mask = obs == o
+                if np.any(mask):
+                    contrib = logsumexp(log_gamma_normed[mask], axis=0)
+                    emit_acc[:, o] = np.logaddexp(emit_acc[:, o], contrib)
+
+        ll_history.append(total_ll)
+        print(f"  Iter {iteration+1}: LL={total_ll:.1f}, lambda={lam:.1f}")
+
+        if len(ll_history) >= 2 and abs(ll_history[-1] - ll_history[-2]) < tol:
+            break
+
+        # M-step: lambda via grid search on subsample
+        lam = _estimate_lambda(observations_list, distances_list, log_emit, log_init, lam, total_ll)
+
+        # M-step: initial probs and emissions
+        log_init = init_acc - logsumexp(init_acc)
+        log_emit = emit_acc - logsumexp(emit_acc, axis=1, keepdims=True)
+
+    return lam, log_emit, log_init, ll_history
+
+
+def baum_welch_kmer(
+    observations_list: list[np.ndarray],
+    distances_list: list[np.ndarray],
+    kmer_rates_list: list[np.ndarray],
+    log_init: np.ndarray,
+    lam: float = 50.0,
+    open_enrichment: float = 5.0,
+    p_meth_protected: float = 0.02,
+    max_iter: int = 100,
+    tol: float = 1e-4,
+) -> dict:
+    """Baum-Welch with distance-dependent transitions and k-mer emissions.
+
+    Learns: lambda, open_enrichment, p_meth_protected.
+
+    Args:
+        observations_list: list of binary observation arrays
+        distances_list: list of inter-position distance arrays
+        kmer_rates_list: list of per-position k-mer baseline rate arrays
+        log_init: initial state probs
+        lam, open_enrichment, p_meth_protected: initial parameter values
+
+    Returns:
+        dict with learned params and ll_history
+    """
+    from .transitions import make_distance_log_transition_matrices
+    from .emissions import make_kmer_log_emission_seq
+
+    n_states = len(log_init)
+    ll_history = []
+
+    for iteration in range(max_iter):
+        # Sufficient statistics for emission M-step
+        # For open_enrichment: we need E[meth | OPEN] and E[kmer_rate | OPEN]
+        # weighted_meth_open = sum of gamma(t, OPEN) * obs(t)
+        # weighted_rate_open = sum of gamma(t, OPEN) * kmer_rate(t)
+        weighted_meth_open = 0.0
+        weighted_rate_open = 0.0
+        total_gamma_open = 0.0
+        weighted_meth_prot = 0.0
+        total_gamma_prot = 0.0
+        init_acc = np.full(n_states, -np.inf)
+        total_ll = 0.0
+
+        for obs, distances, kmer_rates in zip(observations_list, distances_list, kmer_rates_list):
+            T = len(obs)
+            if T == 0:
+                continue
+
+            log_trans_seq = make_distance_log_transition_matrices(distances, lam)
+            log_emit_seq = make_kmer_log_emission_seq(kmer_rates, open_enrichment, p_meth_protected)
+            log_alpha = forward(log_trans_seq, log_emit_seq, log_init, obs)
+            log_beta = backward(log_trans_seq, log_emit_seq, obs)
+            ll = log_likelihood(log_alpha)
+            total_ll += ll
+
+            log_gamma = log_alpha + log_beta
+            log_norm = logsumexp(log_gamma, axis=1, keepdims=True)
+            gamma = np.exp(log_gamma - log_norm)  # (T, 2)
+
+            init_acc = np.logaddexp(init_acc, log_gamma[0] - log_norm[0].item())
+
+            # Accumulate emission sufficient statistics
+            g_open = gamma[:, 0]   # P(OPEN) at each position
+            g_prot = gamma[:, 1]   # P(PROTECTED) at each position
+            obs_float = obs.astype(np.float64)
+
+            weighted_meth_open += np.dot(g_open, obs_float)
+            weighted_rate_open += np.dot(g_open, kmer_rates)
+            total_gamma_open += np.sum(g_open)
+            weighted_meth_prot += np.dot(g_prot, obs_float)
+            total_gamma_prot += np.sum(g_prot)
+
+        ll_history.append(total_ll)
+        print(f"  Iter {iteration+1}: LL={total_ll:.1f}, lam={lam:.1f}, "
+              f"enrich={open_enrichment:.2f}, p_prot={p_meth_protected:.4f}")
+
+        if len(ll_history) >= 2 and abs(ll_history[-1] - ll_history[-2]) < tol:
+            break
+
+        # M-step: open_enrichment
+        # E[obs|OPEN] = open_enrichment * E[kmer_rate|OPEN]
+        # => open_enrichment = E[obs|OPEN] / E[kmer_rate|OPEN]
+        if weighted_rate_open > 0:
+            new_enrich = weighted_meth_open / weighted_rate_open
+            open_enrichment = np.clip(new_enrich, 1.0, 50.0)
+
+        # M-step: p_meth_protected
+        if total_gamma_prot > 0:
+            p_meth_protected = np.clip(weighted_meth_prot / total_gamma_prot, 1e-6, 0.5)
+
+        # M-step: lambda
+        log_emit_current = make_kmer_log_emission_seq(
+            kmer_rates_list[0], open_enrichment, p_meth_protected)  # dummy for signature
+        lam = _estimate_lambda_kmer(
+            observations_list, distances_list, kmer_rates_list,
+            log_init, lam, total_ll, open_enrichment, p_meth_protected)
+
+        # M-step: initial probs
+        log_init = init_acc - logsumexp(init_acc)
+
+    return {
+        'lam': lam,
+        'open_enrichment': open_enrichment,
+        'p_meth_protected': p_meth_protected,
+        'log_init': log_init,
+        'll_history': ll_history,
+    }
+
+
+def _estimate_lambda_kmer(observations_list, distances_list, kmer_rates_list,
+                          log_init, lam_current, current_ll,
+                          open_enrichment, p_meth_protected, max_fibers=100):
+    """Estimate lambda via grid search with k-mer emissions."""
+    from .transitions import make_distance_log_transition_matrices
+    from .emissions import make_kmer_log_emission_seq
+
+    n = len(observations_list)
+    if n > max_fibers:
+        rng = np.random.default_rng(42)
+        idx = rng.choice(n, max_fibers, replace=False)
+        obs_sub = [observations_list[i] for i in idx]
+        dist_sub = [distances_list[i] for i in idx]
+        rate_sub = [kmer_rates_list[i] for i in idx]
+    else:
+        obs_sub = observations_list
+        dist_sub = distances_list
+        rate_sub = kmer_rates_list
+
+    def eval_ll(lam_try):
+        ll = 0.0
+        for obs, distances, kmer_rates in zip(obs_sub, dist_sub, rate_sub):
+            if len(obs) == 0:
+                continue
+            log_trans_seq = make_distance_log_transition_matrices(distances, lam_try)
+            log_emit_seq = make_kmer_log_emission_seq(kmer_rates, open_enrichment, p_meth_protected)
+            log_alpha = forward(log_trans_seq, log_emit_seq, log_init, obs)
+            ll += log_likelihood(log_alpha)
+        return ll
+
+    best_lam = lam_current
+    best_ll = eval_ll(lam_current)
+
+    for factor in [0.7, 0.85, 1.15, 1.3, 1.5]:
+        lam_try = lam_current * factor
+        if lam_try < 1.0 or lam_try > 5000.0:
+            continue
+        ll = eval_ll(lam_try)
+        if ll > best_ll:
+            best_ll = ll
+            best_lam = lam_try
+
+    return best_lam
+
+
+def _estimate_lambda(observations_list, distances_list, log_emit, log_init, lam_current, current_ll, max_fibers=100):
+    """Estimate lambda by evaluating candidates on a subsample of fibers."""
+    from .transitions import make_distance_log_transition_matrices
+
+    n = len(observations_list)
+    if n > max_fibers:
+        rng = np.random.default_rng(42)
+        idx = rng.choice(n, max_fibers, replace=False)
+        obs_sub = [observations_list[i] for i in idx]
+        dist_sub = [distances_list[i] for i in idx]
+    else:
+        obs_sub = observations_list
+        dist_sub = distances_list
+
+    def eval_ll(lam_try):
+        ll = 0.0
+        for obs, distances in zip(obs_sub, dist_sub):
+            if len(obs) == 0:
+                continue
+            log_trans_seq = make_distance_log_transition_matrices(distances, lam_try)
+            log_alpha = forward(log_trans_seq, log_emit, log_init, obs)
+            ll += log_likelihood(log_alpha)
+        return ll
+
+    best_lam = lam_current
+    best_ll = eval_ll(lam_current)
+
+    for factor in [0.7, 0.85, 1.15, 1.3, 1.5]:
+        lam_try = lam_current * factor
+        if lam_try < 1.0 or lam_try > 5000.0:
+            continue
+        ll = eval_ll(lam_try)
+        if ll > best_ll:
+            best_ll = ll
+            best_lam = lam_try
+
+    return best_lam
