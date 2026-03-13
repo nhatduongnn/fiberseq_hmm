@@ -1,0 +1,1423 @@
+********************************************************************************
+MEME - Motif discovery tool
+********************************************************************************
+MEME version 4.11.2 (Release date: Thu May 05 14:58:55 2016 -0700)
+
+For further information on how to interpret these results or to get
+a copy of the MEME software please access http://meme-suite.org .
+
+This file may be used as input to the MAST algorithm for searching
+sequence databases for matches to groups of motifs.  MAST is available
+for interactive use and downloading at http://meme-suite.org .
+********************************************************************************
+
+
+********************************************************************************
+REFERENCE
+********************************************************************************
+If you use this program in your research, please cite:
+
+Timothy L. Bailey and Charles Elkan,
+"Fitting a mixture model by expectation maximization to discover
+motifs in biopolymers", Proceedings of the Second International
+Conference on Intelligent Systems for Molecular Biology, pp. 28-36,
+AAAI Press, Menlo Park, California, 1994.
+********************************************************************************
+
+
+********************************************************************************
+TRAINING SET
+********************************************************************************
+DATAFILE= Galaxy_FASTA_Input
+ALPHABET= ACGT
+Sequence name            Weight Length  Sequence name            Weight Length  
+-------------            ------ ------  -------------            ------ ------  
+chr10:116546-116607(+)   1.0000     61  chr10:136343-136404(+)   1.0000     61  
+chr10:316573-316634(+)   1.0000     61  chr10:449048-449109(+)   1.0000     61  
+chr10:54227-54288(+)     1.0000     61  chr10:608088-608149(+)   1.0000     61  
+chr10:663239-663300(+)   1.0000     61  chr10:83865-83926(+)     1.0000     61  
+chr10:94821-94882(+)     1.0000     61  chr11:125589-125650(+)   1.0000     61  
+chr11:385222-385283(+)   1.0000     61  chr11:385381-385442(+)   1.0000     61  
+chr11:417016-417077(+)   1.0000     61  chr11:435070-435131(+)   1.0000     61  
+chr11:499917-499978(+)   1.0000     61  chr11:513261-513322(+)   1.0000     61  
+chr11:549417-549478(+)   1.0000     61  chr11:592661-592722(+)   1.0000     61  
+chr11:75651-75712(+)     1.0000     61  chr11:99872-99933(+)     1.0000     61  
+chr12:127367-127428(+)   1.0000     61  chr12:194248-194309(+)   1.0000     61  
+chr12:198224-198285(+)   1.0000     61  chr12:253211-253272(+)   1.0000     61  
+chr12:332244-332305(+)   1.0000     61  chr12:514919-514980(+)   1.0000     61  
+chr12:672925-672986(+)   1.0000     61  chr12:704634-704695(+)   1.0000     61  
+chr12:73268-73329(+)     1.0000     61  chr12:82150-82211(+)     1.0000     61  
+chr12:912422-912483(+)   1.0000     61  chr12:921542-921603(+)   1.0000     61  
+chr13:104306-104367(+)   1.0000     61  chr13:392597-392658(+)   1.0000     61  
+chr13:408367-408428(+)   1.0000     61  chr13:69833-69894(+)     1.0000     61  
+chr13:861211-861272(+)   1.0000     61  chr13:861309-861370(+)   1.0000     61  
+chr14:160487-160548(+)   1.0000     61  chr14:174739-174800(+)   1.0000     61  
+chr14:187854-187915(+)   1.0000     61  chr14:34547-34608(+)     1.0000     61  
+chr14:350084-350145(+)   1.0000     61  chr14:400663-400724(+)   1.0000     61  
+chr14:405764-405825(+)   1.0000     61  chr14:559468-559529(+)   1.0000     61  
+chr14:57795-57856(+)     1.0000     61  chr14:57996-58057(+)     1.0000     61  
+chr14:778976-779037(+)   1.0000     61  chr15:186861-186922(+)   1.0000     61  
+chr15:201905-201966(+)   1.0000     61  chr15:256195-256256(+)   1.0000     61  
+chr15:413681-413742(+)   1.0000     61  chr15:431989-432050(+)   1.0000     61  
+chr15:544486-544547(+)   1.0000     61  chr15:722717-722778(+)   1.0000     61  
+chr15:99554-99615(+)     1.0000     61  chr16:482064-482125(+)   1.0000     61  
+chr16:95294-95355(+)     1.0000     61  chr1:108765-108826(+)    1.0000     61  
+chr1:45295-45356(+)      1.0000     61  chr1:61140-61201(+)      1.0000     61  
+chr1:62634-62695(+)      1.0000     61  chr2:141076-141137(+)    1.0000     61  
+chr2:145986-146047(+)    1.0000     61  chr2:216517-216578(+)    1.0000     61  
+chr2:392511-392572(+)    1.0000     61  chr2:444855-444916(+)    1.0000     61  
+chr2:452379-452440(+)    1.0000     61  chr2:535058-535119(+)    1.0000     61  
+chr2:75045-75106(+)      1.0000     61  chr2:770734-770795(+)    1.0000     61  
+chr3:103466-103527(+)    1.0000     61  chr3:164300-164361(+)    1.0000     61  
+chr3:258728-258789(+)    1.0000     61  chr4:1020475-1020536(+)  1.0000     61  
+chr4:1030352-1030413(+)  1.0000     61  chr4:1150614-1150675(+)  1.0000     61  
+chr4:1196400-1196461(+)  1.0000     61  chr4:1201965-1202026(+)  1.0000     61  
+chr4:1277427-1277488(+)  1.0000     61  chr4:1317955-1318016(+)  1.0000     61  
+chr4:1328603-1328664(+)  1.0000     61  chr4:199809-199870(+)    1.0000     61  
+chr4:242139-242200(+)    1.0000     61  chr4:251373-251434(+)    1.0000     61  
+chr4:330827-330888(+)    1.0000     61  chr4:392600-392661(+)    1.0000     61  
+chr4:403525-403586(+)    1.0000     61  chr4:431603-431664(+)    1.0000     61  
+chr4:73426-73487(+)      1.0000     61  chr4:836152-836213(+)    1.0000     61  
+chr4:867872-867933(+)    1.0000     61  chr4:930736-930797(+)    1.0000     61  
+chr5:123455-123516(+)    1.0000     61  chr5:167691-167752(+)    1.0000     61  
+chr5:225550-225611(+)    1.0000     61  chr5:386992-387053(+)    1.0000     61  
+chr5:409523-409584(+)    1.0000     61  chr5:82878-82939(+)      1.0000     61  
+chr6:210211-210272(+)    1.0000     61  chr6:225120-225181(+)    1.0000     61  
+chr6:225257-225318(+)    1.0000     61  chr6:40283-40344(+)      1.0000     61  
+chr6:54445-54506(+)      1.0000     61  chr7:1026748-1026809(+)  1.0000     61  
+chr7:23427-23488(+)      1.0000     61  chr7:272056-272117(+)    1.0000     61  
+chr7:423221-423282(+)    1.0000     61  chr7:428306-428367(+)    1.0000     61  
+chr7:607224-607285(+)    1.0000     61  chr7:750229-750290(+)    1.0000     61  
+chr7:76569-76630(+)      1.0000     61  chr7:81316-81377(+)      1.0000     61  
+chr7:859661-859722(+)    1.0000     61  chr7:905517-905578(+)    1.0000     61  
+chr7:999268-999329(+)    1.0000     61  chr8:164841-164902(+)    1.0000     61  
+chr8:255917-255978(+)    1.0000     61  chr8:437107-437168(+)    1.0000     61  
+chr8:48115-48176(+)      1.0000     61  chr8:498545-498606(+)    1.0000     61  
+chr9:113403-113464(+)    1.0000     61  chr9:292324-292385(+)    1.0000     61  
+chr9:375233-375294(+)    1.0000     61  chr14:707620-707681(+)   1.0000     61  
+chr4:1055001-1055062(+)  1.0000     61  chr7:131370-131431(+)    1.0000     61  
+chr16:641533-641594(+)   1.0000     61  chr8:422525-422586(+)    1.0000     61  
+chr14:466700-466761(+)   1.0000     61  chr5:422053-422114(+)    1.0000     61  
+chr6:164866-164927(+)    1.0000     61  chr4:1125198-1125259(+)  1.0000     61  
+chr13:243982-244043(+)   1.0000     61  chr14:695427-695488(+)   1.0000     61  
+chr15:606299-606360(+)   1.0000     61  chr13:659332-659393(+)   1.0000     61  
+chr12:721617-721678(+)   1.0000     61  chr15:472408-472469(+)   1.0000     61  
+chr14:694144-694205(+)   1.0000     61  chr8:209379-209440(+)    1.0000     61  
+chr2:299959-300020(+)    1.0000     61  chr13:337609-337670(+)   1.0000     61  
+chr14:91640-91701(+)     1.0000     61  chr11:402218-402279(+)   1.0000     61  
+chr13:397784-397845(+)   1.0000     61  chr9:285327-285388(+)    1.0000     61  
+chr13:271980-272041(+)   1.0000     61  chr10:684366-684427(+)   1.0000     61  
+chr4:190698-190759(+)    1.0000     61  chr1:45417-45478(+)      1.0000     61  
+chr4:417034-417095(+)    1.0000     61  chr8:284713-284774(+)    1.0000     61  
+chr4:62211-62272(+)      1.0000     61  chr14:408154-408215(+)   1.0000     61  
+chr3:65694-65755(+)      1.0000     61  chr11:82747-82808(+)     1.0000     61  
+chr4:848029-848090(+)    1.0000     61  chr15:216431-216492(+)   1.0000     61  
+chr13:789973-790034(+)   1.0000     61  chr16:792528-792589(+)   1.0000     61  
+chr9:96707-96768(+)      1.0000     61  chr5:382332-382393(+)    1.0000     61  
+chr13:245891-245952(+)   1.0000     61  chr7:625333-625394(+)    1.0000     61  
+chr7:974625-974686(+)    1.0000     61  chr2:647300-647361(+)    1.0000     61  
+chr15:117537-117598(+)   1.0000     61  chr12:796793-796854(+)   1.0000     61  
+chr15:511357-511418(+)   1.0000     61  chr7:1027102-1027163(+)  1.0000     61  
+chr15:1009798-1009859(+) 1.0000     61  chr12:605094-605155(+)   1.0000     61  
+chr12:1043710-1043771(+) 1.0000     61  chr8:98283-98344(+)      1.0000     61  
+chr11:429118-429179(+)   1.0000     61  chr15:1003324-1003385(+) 1.0000     61  
+chr4:272027-272088(+)    1.0000     61  chr15:631980-632041(+)   1.0000     61  
+chr5:404498-404559(+)    1.0000     61  chr2:159937-159998(+)    1.0000     61  
+chr13:527627-527688(+)   1.0000     61  chr4:1087394-1087455(+)  1.0000     61  
+chr7:465574-465635(+)    1.0000     61  chr15:370981-371042(+)   1.0000     61  
+chr14:507448-507509(+)   1.0000     61  chr16:257198-257259(+)   1.0000     61  
+chr13:831557-831618(+)   1.0000     61  chr8:341600-341661(+)    1.0000     61  
+chr9:399634-399695(+)    1.0000     61  chr13:408109-408170(+)   1.0000     61  
+chr15:817112-817173(+)   1.0000     61  chr8:55495-55556(+)      1.0000     61  
+chr16:593999-594060(+)   1.0000     61  chr15:772306-772367(+)   1.0000     61  
+chr4:636177-636238(+)    1.0000     61  chr11:21470-21531(+)     1.0000     61  
+chr15:738127-738188(+)   1.0000     61  chr8:267346-267407(+)    1.0000     61  
+********************************************************************************
+
+********************************************************************************
+COMMAND LINE SUMMARY
+********************************************************************************
+This information can also be useful in the event you wish to report a
+problem with the MEME software.
+
+command: meme /gpfs/group/bfp2/pughlab/galaxy/files/datasets/002/443/dataset_2443463.dat -o /gpfs/group/bfp2/pughlab/galaxy/job_working_directory/001/713/1713943/dataset_2443465_files -nostatus -maxsize 1000000 -sf Galaxy_FASTA_Input -dna -mod zoops -nmotifs 3 -wnsites 0.8 -minw 8 -maxw 21 -wg 11 -ws 1 -revcomp -maxiter 50 -distance 0.001 -prior dirichlet -b 0.01 -spmap uni -spfuzz 0.5 
+
+model:  mod=         zoops    nmotifs=         3    evt=           inf
+object function=  E-value of product of p-values
+width:  minw=            8    maxw=           21
+width:  wg=             11    ws=              1    endgaps=       yes
+nsites: minsites=        2    maxsites=      200    wnsites=       0.8
+theta:  spmap=         uni    spfuzz=        0.5
+global: substring=     yes    branching=      no    wbranch=        no
+em:     prior=   dirichlet    b=            0.01    maxiter=        50
+        distance=    0.001
+data:   n=           12200    N=             200    shuffle=        -1
+strands: + -
+sample: seed=            0    ctfrac=         -1    maxwords=       -1
+Letter frequencies in dataset:
+A 0.306 C 0.194 G 0.194 T 0.306 
+Background letter frequencies (from dataset with add-one prior applied):
+A 0.306 C 0.194 G 0.194 T 0.306 
+********************************************************************************
+
+
+********************************************************************************
+MOTIF  1 MEME	width =  15  sites = 195  llr = 2139  E-value = 1.7e-484
+********************************************************************************
+--------------------------------------------------------------------------------
+	Motif 1 Description
+--------------------------------------------------------------------------------
+Simplified        A  1:::526574::a:6
+pos.-specific     C  3a::13111:2::21
+probability       G  ::a:312116:a::2
+matrix            T  6::a2413::8::72
+
+         bits    2.4  **        *   
+                 2.1  **        *   
+                 1.9  **        *   
+                 1.7  ***       **  
+Relative         1.4  ***       **  
+Entropy          1.2  ***     * **  
+(15.8 bits)      0.9  ***     ***** 
+                 0.7 ****    ****** 
+                 0.5 ****    ****** 
+                 0.2 ***** *********
+                 0.0 ---------------
+
+Multilevel           TCGTATAAAGTGATA
+consensus            C   GC T A   C 
+sequence                            
+                                    
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 sites sorted by position p-value
+--------------------------------------------------------------------------------
+Sequence name            Strand  Start   P-value                 Site    
+-------------            ------  ----- ---------            ---------------
+chr6:40283-40344(+)          +     24  2.32e-08 GTTTCTCTAC TCGTGTATAGTGATA CCAAGACGTA
+chr5:167691-167752(+)        -     24  8.64e-08 ATTTCAAATA TCGTGTAAAATGATA TATTAGTTTT
+chr4:1030352-1030413(+)      +     24  8.64e-08 TCTAAGGCTT TCGTGTAAAGTGATG TTGGGATTGT
+chr13:659332-659393(+)       +     24  1.45e-07 ATCAGTAATA TCGTCCATAGTGATA TTTGTTTGTT
+chr10:608088-608149(+)       +     24  1.45e-07 ATCGCACTTG TCGTGCATAATGATA AATACCTTCC
+chr7:859661-859722(+)        +     24  1.88e-07 TTTGATTGGG TCGTGTATAATGATA CATATTAACA
+chr2:452379-452440(+)        -     24  1.88e-07 GGCGTGCGAT CCGTGTAAAGTGATG TTCTTCTTCT
+chr14:400663-400724(+)       +     24  1.88e-07 ATCTTATTCA TCGTATACAGTGATA TTGTATATTT
+chr12:514919-514980(+)       -     24  1.88e-07 AAGAAAGTAT TCGTGTGTAGTGATA TATAACTTTA
+chr11:513261-513322(+)       +     24  1.88e-07 TTCAGTTTTT CCGTATAAAGCGATA TTACAGGAGG
+chr4:392600-392661(+)        +     24  2.30e-07 CTGCGGCGCA TCGTATAAGGTGATA TACTAAATTC
+chr16:95294-95355(+)         -     24  3.70e-07 ATTGTTTATT TCGTATATAGTGATT TAAGCATGCC
+chr12:194248-194309(+)       -     24  3.70e-07 CGAACATGAA TCGTATAAAATGATG CATATAACAA
+chr7:81316-81377(+)          -     24  4.55e-07 ATCCGGCTGT TCGTGTAAAATGATG TTGTTGTATC
+chr1:108765-108826(+)        -     24  4.55e-07 CAATAATATC TCGTACATAGCGACA AACATACATA
+chr12:82150-82211(+)         -     24  4.55e-07 AGAAACATAG TCGTTGAAAGTGATA AGTTTTGGGT
+chr11:592661-592722(+)       +     24  4.55e-07 AATTTTCAAA TCGTATAAAACGATA TATTTGAGGA
+chr10:94821-94882(+)         -     24  4.55e-07 AAACACCTAA TCGTCAAAAGTGATA TTATATTGAA
+chr9:285327-285388(+)        -     24  5.40e-07 CAACTATGTT CCGTGTAAGGTGATA TTACTCAAAT
+chr9:375233-375294(+)        +     24  5.40e-07 ATATGTGGCT TCGTTTAAAATGATA TATATTTCTA
+chr7:1026748-1026809(+)      +     24  5.40e-07 GGAGGCTATA CCGTAGAAAATGATA TGTTTGTATG
+chr4:330827-330888(+)        +     24  5.40e-07 TTTTCGTTGC TCGTGCACAGTGACA CGGTGGCAAA
+chr4:1196400-1196461(+)      +     24  5.40e-07 AAAGAGAAAC TCGTATAAAGTGACC ACGGATATCG
+chr14:34547-34608(+)         -     24  5.40e-07 AATCCCCTCA CCGTATAAAGCGACA GTTCCGTGAC
+chr13:392597-392658(+)       +     24  5.40e-07 ATTTCCCACT TCGTTTAAAATGATA ACAATCGTGA
+chr11:125589-125650(+)       +     24  5.40e-07 ACATATGACT TCGTATTTAGTGATA TAACTACTCA
+chr12:1043710-1043771(+)     -     24  6.54e-07 AGTATATTTC CCGTGTAACGTGATA TATTTGTGAT
+chr8:422525-422586(+)        +     24  6.54e-07 TGTTACCAAT CCGTAAAAAGTGATG GAACCCGCCG
+chr8:255917-255978(+)        +     24  6.54e-07 CTCCATCAAT TCGTATCAAGTGATA ATTATCACAT
+chr4:1201965-1202026(+)      -     24  6.54e-07 AGCACTAGTT TCGTAAATAATGATA ATATAATGGA
+chr12:672925-672986(+)       +     24  6.54e-07 GACACTTATT TCGTACAAAATGATC ACGCAACTTT
+chr11:402218-402279(+)       -     24  8.09e-07 TTTTCTCTGC TCGTGTAAGGTGACA TTGTTGTATT
+chr6:210211-210272(+)        +     24  8.09e-07 AGTACATTCC CCGTTGAAAGTGATA CAGCTTTCTT
+chr5:82878-82939(+)          +     24  8.09e-07 CGCCACCGAG CCGTGTATAGTGATT GATATAACAA
+chr4:1317955-1318016(+)      +     24  8.09e-07 GGTATAATCA TCGTACAAAGCGATC AATATTACAT
+chr14:694144-694205(+)       -     24  9.68e-07 GCATACTTAC TCGTATAAAGCGATC TGAATTTTCA
+chr4:1125198-1125259(+)      -     24  9.68e-07 TGGTCCATCG TCGTGTGTAGCGATA GGCGTCTTCT
+chr8:437107-437168(+)        -     24  9.68e-07 ACATAGCTAT TCGTACTAAATGATA TGAAATTTTT
+chr1:61140-61201(+)          -     24  9.68e-07 GATGTTCAAG TCGTATATAGTGACT TGATCTAAAA
+chr15:99554-99615(+)         +     24  9.68e-07 TTCGAAGATT TCGTTTATAGTGATG CTTTTTCTGG
+chr14:187854-187915(+)       +     24  9.68e-07 CAGCGGCTGC TCGTATAAAATGACG CGGTCGCGCG
+chr12:912422-912483(+)       +     24  9.68e-07 TTATGTATGT TCGTGTGAAGTGATT AATATATTAT
+chr11:417016-417077(+)       +     24  9.68e-07 TTTTCATATT TCGTCTACAGTGATA TAATATTGAA
+chr15:772306-772367(+)       -     24  1.14e-06 ATATAATTGC TCGTGTATAGTGACT TATTCGCCAG
+chr5:422053-422114(+)        -     24  1.14e-06 AATAACGACA TCGTAGAAAATGATG ATGACATCGA
+chr4:403525-403586(+)        -     24  1.14e-06 GTCACTTCCA TCGTATTAAATGATA ATATCAATTA
+chr4:1328603-1328664(+)      -     24  1.14e-06 ATTTTGCCCT TCGTTTACAGTGATA AATATACGGA
+chr2:141076-141137(+)        +     24  1.14e-06 GATTTGGTGT TCGTACGGAGCGATA ATTGTTTTTA
+chr15:256195-256256(+)       -     24  1.14e-06 AAACATGAGA TCGTATTAAATGATA TAATGTAAGG
+chr10:449048-449109(+)       -     24  1.14e-06 GTCTGATTAA TCGTATAACATGATA TAAATCTAGA
+chr8:341600-341661(+)        +     24  1.35e-06 TCTTTGTGGG CCGTAAACAGTGATA TTCTCTCACG
+chr13:831557-831618(+)       -     24  1.35e-06 GTGATTATAT TCGTATTAAGCGATA ACCGAGACAT
+chr4:272027-272088(+)        +     24  1.35e-06 ATATGCCGCA TCGTCCGAAGTGATG TATTAAAATA
+chr4:848029-848090(+)        -     24  1.35e-06 GTTTCATTCT CCGTCTGTAGTGATA TTATAGAAAG
+chr2:299959-300020(+)        -     24  1.35e-06 TCACTGTGCG TCGTGTGACGTGATA TTAATATAGT
+chr8:209379-209440(+)        -     24  1.35e-06 CCTGATTGGC TCGTATGGAGCGATA CGGCCATCAG
+chr12:721617-721678(+)       +     24  1.35e-06 GGATGAGCTT TCGTCCAGAGCGATA TTATCCTAAG
+chr6:54445-54506(+)          -     24  1.35e-06 TGAAATATTT TCGTGATAAGTGATA GTGATATTCT
+chr4:1150614-1150675(+)      +     24  1.35e-06 AAAATTTTAG CCGTTCATAATGATA CCTTTAGAAA
+chr12:127367-127428(+)       +     24  1.35e-06 TGGGACATCA CCGTGCATAACGATA CATTTTTTTG
+chr15:1003324-1003385(+)     +     24  1.58e-06 GGTATGTATA TCGTATATGATGATA TTACATTTTA
+chr13:789973-790034(+)       +     24  1.58e-06 AAAATAGCGT TCGTGTATAATGATT ATTATAAGAT
+chr3:65694-65755(+)          +     24  1.58e-06 TTAACTTACG TCGTTCGAAGTGATG ACAATAAGGA
+chr7:999268-999329(+)        +     24  1.58e-06 AAAAATATTT TCGTGAATAGTGATT TATTTAATTT
+chr7:750229-750290(+)        +     24  1.58e-06 ACAGACATTT CCGTGTAGAATGACA AAAAAGCTAG
+chr5:123455-123516(+)        +     23  1.58e-06 AAGTGGTAAA TCGTATATGATGATA TACGTATATG
+chr2:216517-216578(+)        -     24  1.58e-06 GAATGTTGCT TCGTAGAAAGTGACT ATACGATTCC
+chr14:57795-57856(+)         -     24  1.58e-06 TCCACTCAGT TCGTATGTAATGACA GTTCAGTGAC
+chr13:104306-104367(+)       +     24  1.58e-06 CCTTATTGGG TCGTTAAGAGTGATA CATGATTTAT
+chr12:73268-73329(+)         -     24  1.58e-06 ACTTCGATGT TCGTCGATAGTGACA GGTTCCAAAA
+chr10:54227-54288(+)         -     24  1.58e-06 AATACGTACG CCGTTAATAGTGATA CATGTGCTCA
+chr9:113403-113464(+)        +     24  1.84e-06 GGCTGTCGTT TCGTGGTTAGTGATA CAACCATAAC
+chr7:607224-607285(+)        +     24  1.84e-06 CAAAGTGTCT TCGTATTTAGTGATG TTTTGTTAGC
+chr4:251373-251434(+)        +     24  1.84e-06 TCCAACTTTT TCGTATTTAGTGATG TTTTCGGTGA
+chr2:444855-444916(+)        -     24  1.84e-06 ATCAGCTTAT TCGTTTGAAATGATA TACCTCTTGG
+chr15:431989-432050(+)       -     24  1.84e-06 TATATTGGCT TCGTTTATAGTGATC AAAGTCATCA
+chr15:413681-413742(+)       -     24  1.84e-06 GAGGAAGACT ACGTATAAAGTGACA AAATCAGTGA
+chr10:663239-663300(+)       +     24  1.84e-06 GTGCGTATTT TCGTGTATGATGATA TAAGGTCGTT
+chr9:96707-96768(+)          -     24  2.12e-06 GAGAGCATGA CCGTGTATGGTGACA TATAAATGGT
+chr11:99872-99933(+)         -     24  2.12e-06 TGCCTGCACC TCGTGTATCGTGATG CGGAGCAGAC
+chr9:399634-399695(+)        +     24  2.46e-06 AACATAACAA TCGTACATGGTGATT GAAAATAATA
+chr16:257198-257259(+)       -     23  2.46e-06 CCGCACCCTG TCGTGGATAACGATA AATGATTAGG
+chr14:695427-695488(+)       +     24  2.46e-06 TCAGCCATAA CCGTGAATAGTGATC CAAACGCTAA
+chr6:164866-164927(+)        -     24  2.46e-06 CTACTTTTTT ACGTAAAAAGTGATA CATATACCAA
+chr2:535058-535119(+)        +     24  2.46e-06 GATGAACTTT ACGTATAAAATGATA TATTTAAAAC
+chr15:201905-201966(+)       -     24  2.46e-06 GTGATAACCC TCGTTGGTAGTGATA CGAACACTTC
+chr13:861211-861272(+)       +     24  2.46e-06 AAATCGATTT CCGTATATGATGATA CATATGTTAG
+chr11:549417-549478(+)       -     24  2.46e-06 TTCAAACTGT TCGTACATAATGACT TTGTCCTAAA
+chr11:499917-499978(+)       +     24  2.46e-06 ATATAGCATG TCGTTGATAATGATA TGCATCTATC
+chr11:435070-435131(+)       +     24  2.46e-06 GAAAAGTTAT TCGTGAAGAGTGATC CTAAAACTGA
+chr10:116546-116607(+)       +     24  2.46e-06 TAAACTTATA TCGTCTAGAGTGATC CTTTCGCTAG
+chr8:267346-267407(+)        -     24  2.84e-06 GCACGAGAAT TCGTGAAACGTGACA TGTTGGGTAC
+chr7:465574-465635(+)        -     24  2.84e-06 AAAAAAACAA TCGTCAAGAGTGACA AATACATGAG
+chr4:1087394-1087455(+)      -     24  2.84e-06 AATTGCAAAA TCGTCCAAGATGATA GATAATGACT
+chr11:82747-82808(+)         +     24  2.84e-06 GATATACATT CCGTGCGAAGTGACC GCGTGGAAGG
+chr15:472408-472469(+)       +     24  2.84e-06 GACAACTCAA TCGTGCTAAGCGACA AACTGAAAAG
+chr7:428306-428367(+)        +     24  2.84e-06 TCGAGCTAAC ACGTATAAAGCGATA ACGTATATAA
+chr15:722717-722778(+)       -     24  2.84e-06 AAAGCGCGCC TCGTTCAGAATGACA CGTATAGAAT
+chr14:160487-160548(+)       -     24  2.84e-06 TACTTCTCTT TCGTCAATAGCGATA TACAATTAGG
+chr8:498545-498606(+)        -     24  3.23e-06 AGGAAGGACG CCGTATAGAATGATT AGTTCGTATA
+chr4:199809-199870(+)        -     24  3.23e-06 TTCAGTTTCC CCGTGGCAAGTGATA GTAATACCAA
+chr13:69833-69894(+)         -     24  3.23e-06 CGAAAGAGAG CCGTTAATAGTGACA TGGTTGAAAT
+chr13:408367-408428(+)       +     24  3.23e-06 GTAGCACTCA CCGTATTCAGTGATA ACACTCGGGC
+chr16:792528-792589(+)       -     24  3.66e-06 AATTTTTCCA CCGTGTAAGGTGACG GGACTATGGT
+chr8:48115-48176(+)          -     10  3.66e-06 ATGGACTCAT TCGTGAGGAATGATA CATATTTTT 
+chr3:103466-103527(+)        -     24  3.66e-06 TATTTTGGTA TCGTCGGAAGTGATG TATTCACTTG
+chr2:75045-75106(+)          -     24  3.66e-06 TAACAATCCT TCGTGCAACACGATA TAGAGTACAT
+chr15:544486-544547(+)       +     24  3.66e-06 CACGATATTC ACGTATATAGTGATG ATAATAAGCA
+chr12:253211-253272(+)       +     24  3.66e-06 TGGAAGCCCT ACGTACAGAGTGACA ATATATTAGG
+chr15:606299-606360(+)       +     24  4.14e-06 CTCGCACTTT CCGTAAGAGGTGATA AAAAACAGAC
+chr10:136343-136404(+)       -     24  4.14e-06 TCTCTTCCGG CCGTACTTAGTGATC GGAACGAGCT
+chr15:1009798-1009859(+)     -     24  4.67e-06 GGGCACTATC ACGTACTAAGTGATA TGTATTGATA
+chr2:647300-647361(+)        +     24  4.67e-06 TTAAATTTCT CCGTACAACACGATA AAATATTTTC
+chr8:284713-284774(+)        -     24  4.67e-06 GTTTATTGTT ACGTACAACGTGATA TTTTCCGATT
+chr4:417034-417095(+)        -     24  4.67e-06 TTACTAATAG CCGTTTACAGTGATG GTTCTAGAAA
+chr13:397784-397845(+)       -     24  4.67e-06 AACCGATGTA ACGTGCAAAATGACA CATGATGTTA
+chr5:386992-387053(+)        -     32  4.67e-06 CATTGCTACT CCGTAAAACATGATA GTAAGAGTGC
+chr4:1020475-1020536(+)      -     24  4.67e-06 GGTAGCCCAT TCGTTGGTAGTGACA ATATTGTGTA
+chr12:921542-921603(+)       -     24  4.67e-06 GATATCACAC CCGTACAGAACGATG TGGATGTCAA
+chr15:817112-817173(+)       +     24  5.24e-06 AAATCAAATT TCGTAATAAGTGATT AGGAATATTG
+chr10:684366-684427(+)       -     24  5.24e-06 AGGACTTAAT CCGTACACAATGATT TAATTTTTCA
+chr3:258728-258789(+)        +     24  5.24e-06 CTAAATGATA CCGTACCAAATGACA TGTTTGCCAC
+chr2:770734-770795(+)        +     24  5.24e-06 ACAGATCCTA CCGTGTCTAATGATA TCGTTAGCGC
+chr15:738127-738188(+)       -     24  5.86e-06 AAATTACTTT TCGTTCAACGTGATC TTTGTGTTCT
+chr12:796793-796854(+)       -     24  5.86e-06 TCTTCTTACA CCGTATGTGATGATA TACTAATAAC
+chr8:164841-164902(+)        -     24  5.86e-06 AGATTAATGT TCGTAGAAGATGATG TGTTTTACGG
+chr5:409523-409584(+)        +     24  5.86e-06 ATGTGATCTT ACGTACATAATGACA TTATACGAGA
+chr4:867872-867933(+)        -     24  5.86e-06 AAGCGACACG TCGTCTGAGGTGACA CTCCACTCAA
+chr4:1277427-1277488(+)      -     39  5.86e-06   GAGAAAAT TCGTATAACGCGATT ACGTATTAAG
+chr15:186861-186922(+)       -     40  5.86e-06    CGGCGGT CCGTGGACAGTGATT TTCGTTAAAG
+chr14:778976-779037(+)       -     24  5.86e-06 AGCTTACTTT TCGTTATTAGTGATA CATGACTGAG
+chr14:559468-559529(+)       -     24  5.86e-06 GAACGAACGT TCGTGCGGGGTGATG GTTAGAAAGC
+chr13:527627-527688(+)       -     24  6.53e-06 GTTATTGACT ACGTATATAATGACA TAAAATACAT
+chr8:98283-98344(+)          -     23  6.53e-06 ACATGCGATA TCGTAGAAGACGATA GAACGAAAAA
+chr14:466700-466761(+)       +     24  6.53e-06 TATAATACTA CCGTGAGAAACGATA TTAAGAACAA
+chr14:707620-707681(+)       -     24  6.53e-06 AGATACAGTT TCGTATGAGATGATG AGTGTGATTT
+chr2:392511-392572(+)        -     24  6.53e-06 GCCACCCGGG TCGTGAAGGATGATA CTGCCCGCCA
+chr16:482064-482125(+)       +     24  6.53e-06 TCAACATCTG CCGTACTAAATGATT CCACAATAAT
+chr11:385381-385442(+)       +     24  6.53e-06 TTTTCTTCCT TCGTTAAGAGTGATC CTTGCACTGT
+chr10:83865-83926(+)         +     24  6.53e-06 GACAAATATT TCGTTACAAGTGATA ATTGTTGAAC
+chr2:145986-146047(+)        -     24  7.24e-06 CAGCATTCTT TCGTAATTAGTGATT CAACTGGATA
+chr12:332244-332305(+)       +     31  7.24e-06 CTCTCGCATT CCGTGTGCGGTGATA GCGGTAACTT
+chr11:75651-75712(+)         -     24  7.24e-06 GGGTGGCGTG CCGTACAGAACGATT GGCTTGGTGT
+chr10:316573-316634(+)       +     24  7.24e-06 TTTTCCCGCC TCGTACGCGGTGACA GACAAAGCAG
+chr15:117537-117598(+)       -     24  7.98e-06 TATATCCGTT TCGTACTCAGTGACG TACCGGGCGT
+chr9:292324-292385(+)        +     24  7.98e-06 ACGTGCCGTG TCGTTAGAAATGACA TTTGGTTCTT
+chr7:423221-423282(+)        -     25  7.98e-06 AACTATGTTT TCGTGGTTAGTGACG CCTGGTCGGT
+chr4:930736-930797(+)        +     24  7.98e-06 TAAAATGTAC ACGTATCAAGTGATA AACAATTTCG
+chr4:431603-431664(+)        -     24  7.98e-06 CTCGAAGTTT TCGTATTAAACGATG CTATCAGCGG
+chr4:242139-242200(+)        +     24  7.98e-06 TTTCCTCTTT ACGTACAGAATGACA TCTATGTAGG
+chr14:405764-405825(+)       -     24  7.98e-06 TAATACTGTT GCGTATATAGTGATA GTTATTGAAT
+chr11:21470-21531(+)         +     24  8.78e-06 GAAATTAGAT TCGTAAAGAATGACT CGCAACGACT
+chr13:245891-245952(+)       +     25  8.78e-06 AAATAGCATA TCGTTAAAAACGACA AACGCGTACA
+chr14:174739-174800(+)       +     17  8.78e-06 CAAAAATGTA CCGTATGTAATGACC AATAAATCAC
+chr5:404498-404559(+)        +     24  9.64e-06 CTTTACCGTG TCGTCGAAAATGACC AAACGATGTT
+chr11:429118-429179(+)       -     26  9.64e-06 AACCCGGCTA TCGTATCACATGATA GTCACGTGCA
+chr7:974625-974686(+)        -     24  9.64e-06 GTTACAGTCA TCGTTGAAAACGATG GAAAAACATG
+chr14:91640-91701(+)         -     24  9.64e-06 GTTCGTGGCG TCGTAGTGAATGACA CAAGGGGTAC
+chr12:198224-198285(+)       -     24  9.64e-06 TCTTTCGTCT TCGTGAATAACGATC GCCGAGAGTC
+chr4:636177-636238(+)        -     24  1.06e-05 CGGGGTAGAG CCGTGCCGGGTGATA CACATCATCA
+chr1:62634-62695(+)          -     24  1.06e-05 TTCGCGATTA TCGTACAATATGATA TTTGTACAAG
+chr7:625333-625394(+)        -     24  1.16e-05 GGCATCGGCA TCGTCTTACGTGACA GGGTCCGTAC
+chr7:272056-272117(+)        +     24  1.16e-05 ATTGCTAGCT GCGTACATAGTGACA GGCCTTGTCT
+chr4:73426-73487(+)          -     24  1.16e-05 GCTAGTGACG CCGTCGGAAACGATA CTTTGGAGCA
+chr13:337609-337670(+)       -     24  1.25e-05 TATGTAGTAT TCGTAACAAGTGACT CTAATGATAT
+chr7:131370-131431(+)        -     24  1.25e-05 AATTTTTCAT TCGTACGTAACGACT TTATTGAGAA
+chr14:408154-408215(+)       -     24  1.36e-05 GATGCCTTCG CCGTCGACCGTGATA CATTAATCTG
+chr12:704634-704695(+)       -     24  1.36e-05 ACTTGCGGCG TCGTACGACACGATG CCGTCCAGAG
+chr11:385222-385283(+)       -     40  1.47e-05    TTGTCAA CCGTTCAAGGCGATT GAAAGATATT
+chr7:1027102-1027163(+)      -     14  1.59e-05 AACAGACGGT ACGTTTTTAGTGATA ATAAACAAGT
+chr7:23427-23488(+)          -     24  1.59e-05 TTGCCCGGTG CCGTCCGGCATGATA GCCATTTCTA
+chr6:225120-225181(+)        +     24  1.59e-05 AGACGCCAGT TCGTGCAGCGCGACC GCTAATCGAT
+chr16:593999-594060(+)       -     23  1.71e-05 ATCGTCATTG TCGTACTGAACGATT ATATATCGAT
+chr1:45417-45478(+)          +     24  1.71e-05 GCTACGCCGT TCGTCCGAGATGATT ATCATATTTA
+chr16:641533-641594(+)       -     24  1.71e-05 TTGTAAACAA ACGTGCGAAGCGATC CGTAGTCCTA
+chr7:905517-905578(+)        +     11  1.71e-05 GCAGCGCGGA CCGTCTGCAGCGATG CTGCTGCTTC
+chr14:57996-58057(+)         +     24  1.71e-05 AGTGTTTGTT TCGTACTTCGTGACT GTTTGGCATA
+chr12:605094-605155(+)       +     24  1.83e-05 GCAGTATTAC CCGTATTGAATGACC CTTGAATCGA
+chr5:382332-382393(+)        -     19  1.83e-05 TGCTTTGTTT TCGTACAATATGATG AATGGAAAGC
+chr4:62211-62272(+)          -     24  1.83e-05 CGTTCCCACC TCGTAAGACATGATC CGCGCAGCCC
+chr1:45295-45356(+)          -     24  1.83e-05 TGTTGACATG CCGTGGCAAATGATT GGGGTCATCC
+chr14:350084-350145(+)       -     24  1.83e-05 AGGACCACTA CCGTTGGACGTGATG GGCACATGGT
+chr3:164300-164361(+)        -     24  1.97e-05 TATGCCATCT TCGTCATTAACGATA AAACTAGAAA
+chr6:225257-225318(+)        +     13  2.24e-05 ATGGCTCGAT CCGTGCGGCGCGATT ACAGGAGACT
+chr15:370981-371042(+)       -     24  2.39e-05 GGGGTAATGC CCGTCATCAATGATA GAAATTTCTA
+chr15:631980-632041(+)       -     24  2.39e-05 ACTTGCACTT CCGTTGCTAGTGATT TTTCATTAGG
+chr4:1055001-1055062(+)      -     24  2.39e-05 TTCCCGTCTA CCGTACAAAATGAGT CGTTAACTTG
+chr2:159937-159998(+)        -     24  2.54e-05 AAAAGGGCTT TCGTTAAAAGGGATA GGGTAATGTC
+chr15:511357-511418(+)       -      3  2.54e-05 GATCAATGGT TCGTATTATGTGACA TT        
+chr13:243982-244043(+)       +     24  2.54e-05 GCTGGGGCTG CCGTTCATAGTGAGG GCTTCGAGCG
+chr13:861309-861370(+)       +     19  2.70e-05 AGTAAGTAAC TCGTATAAAGAGATG TACTTTTATA
+chr14:507448-507509(+)       -     24  3.57e-05 CTATAATATT TCGTACAAAATTATA GAAGGCCATC
+chr7:76569-76630(+)          -     24  3.98e-05 GTGTCTTCTT TCGTCAACTGTGATA TTTTTCGTGT
+chr4:190698-190759(+)        -     24  5.09e-05 GGGCGATGAG CCGTACAGAACGAGT GAAAAATTTT
+chr13:271980-272041(+)       -     24  1.90e-04 GTGGCGTTTG CCGTATAAAAGCACA CATGACATAA
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 block diagrams
+--------------------------------------------------------------------------------
+SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+chr6:40283-40344(+)               2.3e-08  23_[+1]_23
+chr5:167691-167752(+)             8.6e-08  23_[-1]_23
+chr4:1030352-1030413(+)           8.6e-08  23_[+1]_23
+chr13:659332-659393(+)            1.5e-07  23_[+1]_23
+chr10:608088-608149(+)            1.5e-07  23_[+1]_23
+chr7:859661-859722(+)             1.9e-07  23_[+1]_23
+chr2:452379-452440(+)             1.9e-07  23_[-1]_23
+chr14:400663-400724(+)            1.9e-07  23_[+1]_23
+chr12:514919-514980(+)            1.9e-07  23_[-1]_23
+chr11:513261-513322(+)            1.9e-07  23_[+1]_23
+chr4:392600-392661(+)             2.3e-07  23_[+1]_23
+chr16:95294-95355(+)              3.7e-07  23_[-1]_23
+chr12:194248-194309(+)            3.7e-07  23_[-1]_23
+chr7:81316-81377(+)               4.5e-07  23_[-1]_23
+chr1:108765-108826(+)             4.5e-07  23_[-1]_23
+chr12:82150-82211(+)              4.5e-07  23_[-1]_23
+chr11:592661-592722(+)            4.5e-07  23_[+1]_23
+chr10:94821-94882(+)              4.5e-07  23_[-1]_23
+chr9:285327-285388(+)             5.4e-07  23_[-1]_23
+chr9:375233-375294(+)             5.4e-07  23_[+1]_23
+chr7:1026748-1026809(+)           5.4e-07  23_[+1]_23
+chr4:330827-330888(+)             5.4e-07  23_[+1]_23
+chr4:1196400-1196461(+)           5.4e-07  23_[+1]_23
+chr14:34547-34608(+)              5.4e-07  23_[-1]_23
+chr13:392597-392658(+)            5.4e-07  23_[+1]_23
+chr11:125589-125650(+)            5.4e-07  23_[+1]_23
+chr12:1043710-1043771(+)          6.5e-07  23_[-1]_23
+chr8:422525-422586(+)             6.5e-07  23_[+1]_23
+chr8:255917-255978(+)             6.5e-07  23_[+1]_23
+chr4:1201965-1202026(+)           6.5e-07  23_[-1]_23
+chr12:672925-672986(+)            6.5e-07  23_[+1]_23
+chr11:402218-402279(+)            8.1e-07  23_[-1]_23
+chr6:210211-210272(+)             8.1e-07  23_[+1]_23
+chr5:82878-82939(+)               8.1e-07  23_[+1]_23
+chr4:1317955-1318016(+)           8.1e-07  23_[+1]_23
+chr14:694144-694205(+)            9.7e-07  23_[-1]_23
+chr4:1125198-1125259(+)           9.7e-07  23_[-1]_23
+chr8:437107-437168(+)             9.7e-07  23_[-1]_23
+chr1:61140-61201(+)               9.7e-07  23_[-1]_23
+chr15:99554-99615(+)              9.7e-07  23_[+1]_23
+chr14:187854-187915(+)            9.7e-07  23_[+1]_23
+chr12:912422-912483(+)            9.7e-07  23_[+1]_23
+chr11:417016-417077(+)            9.7e-07  23_[+1]_23
+chr15:772306-772367(+)            1.1e-06  23_[-1]_23
+chr5:422053-422114(+)             1.1e-06  23_[-1]_23
+chr4:403525-403586(+)             1.1e-06  23_[-1]_23
+chr4:1328603-1328664(+)           1.1e-06  23_[-1]_23
+chr2:141076-141137(+)             1.1e-06  23_[+1]_23
+chr15:256195-256256(+)            1.1e-06  23_[-1]_23
+chr10:449048-449109(+)            1.1e-06  23_[-1]_23
+chr8:341600-341661(+)             1.3e-06  23_[+1]_23
+chr13:831557-831618(+)            1.3e-06  23_[-1]_23
+chr4:272027-272088(+)             1.3e-06  23_[+1]_23
+chr4:848029-848090(+)             1.3e-06  23_[-1]_23
+chr2:299959-300020(+)             1.3e-06  23_[-1]_23
+chr8:209379-209440(+)             1.3e-06  23_[-1]_23
+chr12:721617-721678(+)            1.3e-06  23_[+1]_23
+chr6:54445-54506(+)               1.3e-06  23_[-1]_23
+chr4:1150614-1150675(+)           1.3e-06  23_[+1]_23
+chr12:127367-127428(+)            1.3e-06  23_[+1]_23
+chr15:1003324-1003385(+)          1.6e-06  23_[+1]_23
+chr13:789973-790034(+)            1.6e-06  23_[+1]_23
+chr3:65694-65755(+)               1.6e-06  23_[+1]_23
+chr7:999268-999329(+)             1.6e-06  23_[+1]_23
+chr7:750229-750290(+)             1.6e-06  23_[+1]_23
+chr5:123455-123516(+)             1.6e-06  22_[+1]_24
+chr2:216517-216578(+)             1.6e-06  23_[-1]_23
+chr14:57795-57856(+)              1.6e-06  23_[-1]_23
+chr13:104306-104367(+)            1.6e-06  23_[+1]_23
+chr12:73268-73329(+)              1.6e-06  23_[-1]_23
+chr10:54227-54288(+)              1.6e-06  23_[-1]_23
+chr9:113403-113464(+)             1.8e-06  23_[+1]_23
+chr7:607224-607285(+)             1.8e-06  23_[+1]_23
+chr4:251373-251434(+)             1.8e-06  23_[+1]_23
+chr2:444855-444916(+)             1.8e-06  23_[-1]_23
+chr15:431989-432050(+)            1.8e-06  23_[-1]_23
+chr15:413681-413742(+)            1.8e-06  23_[-1]_23
+chr10:663239-663300(+)            1.8e-06  23_[+1]_23
+chr9:96707-96768(+)               2.1e-06  23_[-1]_23
+chr11:99872-99933(+)              2.1e-06  23_[-1]_23
+chr9:399634-399695(+)             2.5e-06  23_[+1]_23
+chr16:257198-257259(+)            2.5e-06  22_[-1]_24
+chr14:695427-695488(+)            2.5e-06  23_[+1]_23
+chr6:164866-164927(+)             2.5e-06  23_[-1]_23
+chr2:535058-535119(+)             2.5e-06  23_[+1]_23
+chr15:201905-201966(+)            2.5e-06  23_[-1]_23
+chr13:861211-861272(+)            2.5e-06  23_[+1]_23
+chr11:549417-549478(+)            2.5e-06  23_[-1]_23
+chr11:499917-499978(+)            2.5e-06  23_[+1]_23
+chr11:435070-435131(+)            2.5e-06  23_[+1]_23
+chr10:116546-116607(+)            2.5e-06  23_[+1]_23
+chr8:267346-267407(+)             2.8e-06  23_[-1]_23
+chr7:465574-465635(+)             2.8e-06  23_[-1]_23
+chr4:1087394-1087455(+)           2.8e-06  23_[-1]_23
+chr11:82747-82808(+)              2.8e-06  23_[+1]_23
+chr15:472408-472469(+)            2.8e-06  23_[+1]_23
+chr7:428306-428367(+)             2.8e-06  23_[+1]_23
+chr15:722717-722778(+)            2.8e-06  23_[-1]_23
+chr14:160487-160548(+)            2.8e-06  23_[-1]_23
+chr8:498545-498606(+)             3.2e-06  23_[-1]_23
+chr4:199809-199870(+)             3.2e-06  23_[-1]_23
+chr13:69833-69894(+)              3.2e-06  23_[-1]_23
+chr13:408367-408428(+)            3.2e-06  23_[+1]_23
+chr16:792528-792589(+)            3.7e-06  23_[-1]_23
+chr8:48115-48176(+)               3.7e-06  9_[-1]_37
+chr3:103466-103527(+)             3.7e-06  23_[-1]_23
+chr2:75045-75106(+)               3.7e-06  23_[-1]_23
+chr15:544486-544547(+)            3.7e-06  23_[+1]_23
+chr12:253211-253272(+)            3.7e-06  23_[+1]_23
+chr15:606299-606360(+)            4.1e-06  23_[+1]_23
+chr10:136343-136404(+)            4.1e-06  23_[-1]_23
+chr15:1009798-1009859(+)          4.7e-06  23_[-1]_23
+chr2:647300-647361(+)             4.7e-06  23_[+1]_23
+chr8:284713-284774(+)             4.7e-06  23_[-1]_23
+chr4:417034-417095(+)             4.7e-06  23_[-1]_23
+chr13:397784-397845(+)            4.7e-06  23_[-1]_23
+chr5:386992-387053(+)             4.7e-06  31_[-1]_15
+chr4:1020475-1020536(+)           4.7e-06  23_[-1]_23
+chr12:921542-921603(+)            4.7e-06  23_[-1]_23
+chr15:817112-817173(+)            5.2e-06  23_[+1]_23
+chr10:684366-684427(+)            5.2e-06  23_[-1]_23
+chr3:258728-258789(+)             5.2e-06  23_[+1]_23
+chr2:770734-770795(+)             5.2e-06  23_[+1]_23
+chr15:738127-738188(+)            5.9e-06  23_[-1]_23
+chr12:796793-796854(+)            5.9e-06  23_[-1]_23
+chr8:164841-164902(+)             5.9e-06  23_[-1]_23
+chr5:409523-409584(+)             5.9e-06  23_[+1]_23
+chr4:867872-867933(+)             5.9e-06  23_[-1]_23
+chr4:1277427-1277488(+)           5.9e-06  38_[-1]_8
+chr15:186861-186922(+)            5.9e-06  39_[-1]_7
+chr14:778976-779037(+)            5.9e-06  23_[-1]_23
+chr14:559468-559529(+)            5.9e-06  23_[-1]_23
+chr13:527627-527688(+)            6.5e-06  23_[-1]_23
+chr8:98283-98344(+)               6.5e-06  22_[-1]_24
+chr14:466700-466761(+)            6.5e-06  23_[+1]_23
+chr14:707620-707681(+)            6.5e-06  23_[-1]_23
+chr2:392511-392572(+)             6.5e-06  23_[-1]_23
+chr16:482064-482125(+)            6.5e-06  23_[+1]_23
+chr11:385381-385442(+)            6.5e-06  23_[+1]_23
+chr10:83865-83926(+)              6.5e-06  23_[+1]_23
+chr2:145986-146047(+)             7.2e-06  23_[-1]_23
+chr12:332244-332305(+)            7.2e-06  30_[+1]_16
+chr11:75651-75712(+)              7.2e-06  23_[-1]_23
+chr10:316573-316634(+)            7.2e-06  23_[+1]_23
+chr15:117537-117598(+)              8e-06  23_[-1]_23
+chr9:292324-292385(+)               8e-06  23_[+1]_23
+chr7:423221-423282(+)               8e-06  24_[-1]_22
+chr4:930736-930797(+)               8e-06  23_[+1]_23
+chr4:431603-431664(+)               8e-06  23_[-1]_23
+chr4:242139-242200(+)               8e-06  23_[+1]_23
+chr14:405764-405825(+)              8e-06  23_[-1]_23
+chr11:21470-21531(+)              8.8e-06  23_[+1]_23
+chr13:245891-245952(+)            8.8e-06  24_[+1]_22
+chr14:174739-174800(+)            8.8e-06  16_[+1]_30
+chr5:404498-404559(+)             9.6e-06  23_[+1]_23
+chr11:429118-429179(+)            9.6e-06  25_[-1]_21
+chr7:974625-974686(+)             9.6e-06  23_[-1]_23
+chr14:91640-91701(+)              9.6e-06  23_[-1]_23
+chr12:198224-198285(+)            9.6e-06  23_[-1]_23
+chr4:636177-636238(+)             1.1e-05  23_[-1]_23
+chr1:62634-62695(+)               1.1e-05  23_[-1]_23
+chr7:625333-625394(+)             1.2e-05  23_[-1]_23
+chr7:272056-272117(+)             1.2e-05  23_[+1]_23
+chr4:73426-73487(+)               1.2e-05  23_[-1]_23
+chr13:337609-337670(+)            1.3e-05  23_[-1]_23
+chr7:131370-131431(+)             1.3e-05  23_[-1]_23
+chr14:408154-408215(+)            1.4e-05  23_[-1]_23
+chr12:704634-704695(+)            1.4e-05  23_[-1]_23
+chr11:385222-385283(+)            1.5e-05  39_[-1]_7
+chr7:1027102-1027163(+)           1.6e-05  13_[-1]_33
+chr7:23427-23488(+)               1.6e-05  23_[-1]_23
+chr6:225120-225181(+)             1.6e-05  23_[+1]_23
+chr16:593999-594060(+)            1.7e-05  22_[-1]_24
+chr1:45417-45478(+)               1.7e-05  23_[+1]_23
+chr16:641533-641594(+)            1.7e-05  23_[-1]_23
+chr7:905517-905578(+)             1.7e-05  10_[+1]_36
+chr14:57996-58057(+)              1.7e-05  23_[+1]_23
+chr12:605094-605155(+)            1.8e-05  23_[+1]_23
+chr5:382332-382393(+)             1.8e-05  18_[-1]_28
+chr4:62211-62272(+)               1.8e-05  23_[-1]_23
+chr1:45295-45356(+)               1.8e-05  23_[-1]_23
+chr14:350084-350145(+)            1.8e-05  23_[-1]_23
+chr3:164300-164361(+)               2e-05  23_[-1]_23
+chr6:225257-225318(+)             2.2e-05  12_[+1]_34
+chr15:370981-371042(+)            2.4e-05  23_[-1]_23
+chr15:631980-632041(+)            2.4e-05  23_[-1]_23
+chr4:1055001-1055062(+)           2.4e-05  23_[-1]_23
+chr2:159937-159998(+)             2.5e-05  23_[-1]_23
+chr15:511357-511418(+)            2.5e-05  2_[-1]_44
+chr13:243982-244043(+)            2.5e-05  23_[+1]_23
+chr13:861309-861370(+)            2.7e-05  18_[+1]_28
+chr14:507448-507509(+)            3.6e-05  23_[-1]_23
+chr7:76569-76630(+)                 4e-05  23_[-1]_23
+chr4:190698-190759(+)             5.1e-05  23_[-1]_23
+chr13:271980-272041(+)            0.00019  23_[-1]_23
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 in BLOCKS format
+--------------------------------------------------------------------------------
+BL   MOTIF 1 width=15 seqs=195
+chr6:40283-40344(+)      (   24) TCGTGTATAGTGATA  1 
+chr5:167691-167752(+)    (   24) TCGTGTAAAATGATA  1 
+chr4:1030352-1030413(+)  (   24) TCGTGTAAAGTGATG  1 
+chr13:659332-659393(+)   (   24) TCGTCCATAGTGATA  1 
+chr10:608088-608149(+)   (   24) TCGTGCATAATGATA  1 
+chr7:859661-859722(+)    (   24) TCGTGTATAATGATA  1 
+chr2:452379-452440(+)    (   24) CCGTGTAAAGTGATG  1 
+chr14:400663-400724(+)   (   24) TCGTATACAGTGATA  1 
+chr12:514919-514980(+)   (   24) TCGTGTGTAGTGATA  1 
+chr11:513261-513322(+)   (   24) CCGTATAAAGCGATA  1 
+chr4:392600-392661(+)    (   24) TCGTATAAGGTGATA  1 
+chr16:95294-95355(+)     (   24) TCGTATATAGTGATT  1 
+chr12:194248-194309(+)   (   24) TCGTATAAAATGATG  1 
+chr7:81316-81377(+)      (   24) TCGTGTAAAATGATG  1 
+chr1:108765-108826(+)    (   24) TCGTACATAGCGACA  1 
+chr12:82150-82211(+)     (   24) TCGTTGAAAGTGATA  1 
+chr11:592661-592722(+)   (   24) TCGTATAAAACGATA  1 
+chr10:94821-94882(+)     (   24) TCGTCAAAAGTGATA  1 
+chr9:285327-285388(+)    (   24) CCGTGTAAGGTGATA  1 
+chr9:375233-375294(+)    (   24) TCGTTTAAAATGATA  1 
+chr7:1026748-1026809(+)  (   24) CCGTAGAAAATGATA  1 
+chr4:330827-330888(+)    (   24) TCGTGCACAGTGACA  1 
+chr4:1196400-1196461(+)  (   24) TCGTATAAAGTGACC  1 
+chr14:34547-34608(+)     (   24) CCGTATAAAGCGACA  1 
+chr13:392597-392658(+)   (   24) TCGTTTAAAATGATA  1 
+chr11:125589-125650(+)   (   24) TCGTATTTAGTGATA  1 
+chr12:1043710-1043771(+) (   24) CCGTGTAACGTGATA  1 
+chr8:422525-422586(+)    (   24) CCGTAAAAAGTGATG  1 
+chr8:255917-255978(+)    (   24) TCGTATCAAGTGATA  1 
+chr4:1201965-1202026(+)  (   24) TCGTAAATAATGATA  1 
+chr12:672925-672986(+)   (   24) TCGTACAAAATGATC  1 
+chr11:402218-402279(+)   (   24) TCGTGTAAGGTGACA  1 
+chr6:210211-210272(+)    (   24) CCGTTGAAAGTGATA  1 
+chr5:82878-82939(+)      (   24) CCGTGTATAGTGATT  1 
+chr4:1317955-1318016(+)  (   24) TCGTACAAAGCGATC  1 
+chr14:694144-694205(+)   (   24) TCGTATAAAGCGATC  1 
+chr4:1125198-1125259(+)  (   24) TCGTGTGTAGCGATA  1 
+chr8:437107-437168(+)    (   24) TCGTACTAAATGATA  1 
+chr1:61140-61201(+)      (   24) TCGTATATAGTGACT  1 
+chr15:99554-99615(+)     (   24) TCGTTTATAGTGATG  1 
+chr14:187854-187915(+)   (   24) TCGTATAAAATGACG  1 
+chr12:912422-912483(+)   (   24) TCGTGTGAAGTGATT  1 
+chr11:417016-417077(+)   (   24) TCGTCTACAGTGATA  1 
+chr15:772306-772367(+)   (   24) TCGTGTATAGTGACT  1 
+chr5:422053-422114(+)    (   24) TCGTAGAAAATGATG  1 
+chr4:403525-403586(+)    (   24) TCGTATTAAATGATA  1 
+chr4:1328603-1328664(+)  (   24) TCGTTTACAGTGATA  1 
+chr2:141076-141137(+)    (   24) TCGTACGGAGCGATA  1 
+chr15:256195-256256(+)   (   24) TCGTATTAAATGATA  1 
+chr10:449048-449109(+)   (   24) TCGTATAACATGATA  1 
+chr8:341600-341661(+)    (   24) CCGTAAACAGTGATA  1 
+chr13:831557-831618(+)   (   24) TCGTATTAAGCGATA  1 
+chr4:272027-272088(+)    (   24) TCGTCCGAAGTGATG  1 
+chr4:848029-848090(+)    (   24) CCGTCTGTAGTGATA  1 
+chr2:299959-300020(+)    (   24) TCGTGTGACGTGATA  1 
+chr8:209379-209440(+)    (   24) TCGTATGGAGCGATA  1 
+chr12:721617-721678(+)   (   24) TCGTCCAGAGCGATA  1 
+chr6:54445-54506(+)      (   24) TCGTGATAAGTGATA  1 
+chr4:1150614-1150675(+)  (   24) CCGTTCATAATGATA  1 
+chr12:127367-127428(+)   (   24) CCGTGCATAACGATA  1 
+chr15:1003324-1003385(+) (   24) TCGTATATGATGATA  1 
+chr13:789973-790034(+)   (   24) TCGTGTATAATGATT  1 
+chr3:65694-65755(+)      (   24) TCGTTCGAAGTGATG  1 
+chr7:999268-999329(+)    (   24) TCGTGAATAGTGATT  1 
+chr7:750229-750290(+)    (   24) CCGTGTAGAATGACA  1 
+chr5:123455-123516(+)    (   23) TCGTATATGATGATA  1 
+chr2:216517-216578(+)    (   24) TCGTAGAAAGTGACT  1 
+chr14:57795-57856(+)     (   24) TCGTATGTAATGACA  1 
+chr13:104306-104367(+)   (   24) TCGTTAAGAGTGATA  1 
+chr12:73268-73329(+)     (   24) TCGTCGATAGTGACA  1 
+chr10:54227-54288(+)     (   24) CCGTTAATAGTGATA  1 
+chr9:113403-113464(+)    (   24) TCGTGGTTAGTGATA  1 
+chr7:607224-607285(+)    (   24) TCGTATTTAGTGATG  1 
+chr4:251373-251434(+)    (   24) TCGTATTTAGTGATG  1 
+chr2:444855-444916(+)    (   24) TCGTTTGAAATGATA  1 
+chr15:431989-432050(+)   (   24) TCGTTTATAGTGATC  1 
+chr15:413681-413742(+)   (   24) ACGTATAAAGTGACA  1 
+chr10:663239-663300(+)   (   24) TCGTGTATGATGATA  1 
+chr9:96707-96768(+)      (   24) CCGTGTATGGTGACA  1 
+chr11:99872-99933(+)     (   24) TCGTGTATCGTGATG  1 
+chr9:399634-399695(+)    (   24) TCGTACATGGTGATT  1 
+chr16:257198-257259(+)   (   23) TCGTGGATAACGATA  1 
+chr14:695427-695488(+)   (   24) CCGTGAATAGTGATC  1 
+chr6:164866-164927(+)    (   24) ACGTAAAAAGTGATA  1 
+chr2:535058-535119(+)    (   24) ACGTATAAAATGATA  1 
+chr15:201905-201966(+)   (   24) TCGTTGGTAGTGATA  1 
+chr13:861211-861272(+)   (   24) CCGTATATGATGATA  1 
+chr11:549417-549478(+)   (   24) TCGTACATAATGACT  1 
+chr11:499917-499978(+)   (   24) TCGTTGATAATGATA  1 
+chr11:435070-435131(+)   (   24) TCGTGAAGAGTGATC  1 
+chr10:116546-116607(+)   (   24) TCGTCTAGAGTGATC  1 
+chr8:267346-267407(+)    (   24) TCGTGAAACGTGACA  1 
+chr7:465574-465635(+)    (   24) TCGTCAAGAGTGACA  1 
+chr4:1087394-1087455(+)  (   24) TCGTCCAAGATGATA  1 
+chr11:82747-82808(+)     (   24) CCGTGCGAAGTGACC  1 
+chr15:472408-472469(+)   (   24) TCGTGCTAAGCGACA  1 
+chr7:428306-428367(+)    (   24) ACGTATAAAGCGATA  1 
+chr15:722717-722778(+)   (   24) TCGTTCAGAATGACA  1 
+chr14:160487-160548(+)   (   24) TCGTCAATAGCGATA  1 
+chr8:498545-498606(+)    (   24) CCGTATAGAATGATT  1 
+chr4:199809-199870(+)    (   24) CCGTGGCAAGTGATA  1 
+chr13:69833-69894(+)     (   24) CCGTTAATAGTGACA  1 
+chr13:408367-408428(+)   (   24) CCGTATTCAGTGATA  1 
+chr16:792528-792589(+)   (   24) CCGTGTAAGGTGACG  1 
+chr8:48115-48176(+)      (   10) TCGTGAGGAATGATA  1 
+chr3:103466-103527(+)    (   24) TCGTCGGAAGTGATG  1 
+chr2:75045-75106(+)      (   24) TCGTGCAACACGATA  1 
+chr15:544486-544547(+)   (   24) ACGTATATAGTGATG  1 
+chr12:253211-253272(+)   (   24) ACGTACAGAGTGACA  1 
+chr15:606299-606360(+)   (   24) CCGTAAGAGGTGATA  1 
+chr10:136343-136404(+)   (   24) CCGTACTTAGTGATC  1 
+chr15:1009798-1009859(+) (   24) ACGTACTAAGTGATA  1 
+chr2:647300-647361(+)    (   24) CCGTACAACACGATA  1 
+chr8:284713-284774(+)    (   24) ACGTACAACGTGATA  1 
+chr4:417034-417095(+)    (   24) CCGTTTACAGTGATG  1 
+chr13:397784-397845(+)   (   24) ACGTGCAAAATGACA  1 
+chr5:386992-387053(+)    (   32) CCGTAAAACATGATA  1 
+chr4:1020475-1020536(+)  (   24) TCGTTGGTAGTGACA  1 
+chr12:921542-921603(+)   (   24) CCGTACAGAACGATG  1 
+chr15:817112-817173(+)   (   24) TCGTAATAAGTGATT  1 
+chr10:684366-684427(+)   (   24) CCGTACACAATGATT  1 
+chr3:258728-258789(+)    (   24) CCGTACCAAATGACA  1 
+chr2:770734-770795(+)    (   24) CCGTGTCTAATGATA  1 
+chr15:738127-738188(+)   (   24) TCGTTCAACGTGATC  1 
+chr12:796793-796854(+)   (   24) CCGTATGTGATGATA  1 
+chr8:164841-164902(+)    (   24) TCGTAGAAGATGATG  1 
+chr5:409523-409584(+)    (   24) ACGTACATAATGACA  1 
+chr4:867872-867933(+)    (   24) TCGTCTGAGGTGACA  1 
+chr4:1277427-1277488(+)  (   39) TCGTATAACGCGATT  1 
+chr15:186861-186922(+)   (   40) CCGTGGACAGTGATT  1 
+chr14:778976-779037(+)   (   24) TCGTTATTAGTGATA  1 
+chr14:559468-559529(+)   (   24) TCGTGCGGGGTGATG  1 
+chr13:527627-527688(+)   (   24) ACGTATATAATGACA  1 
+chr8:98283-98344(+)      (   23) TCGTAGAAGACGATA  1 
+chr14:466700-466761(+)   (   24) CCGTGAGAAACGATA  1 
+chr14:707620-707681(+)   (   24) TCGTATGAGATGATG  1 
+chr2:392511-392572(+)    (   24) TCGTGAAGGATGATA  1 
+chr16:482064-482125(+)   (   24) CCGTACTAAATGATT  1 
+chr11:385381-385442(+)   (   24) TCGTTAAGAGTGATC  1 
+chr10:83865-83926(+)     (   24) TCGTTACAAGTGATA  1 
+chr2:145986-146047(+)    (   24) TCGTAATTAGTGATT  1 
+chr12:332244-332305(+)   (   31) CCGTGTGCGGTGATA  1 
+chr11:75651-75712(+)     (   24) CCGTACAGAACGATT  1 
+chr10:316573-316634(+)   (   24) TCGTACGCGGTGACA  1 
+chr15:117537-117598(+)   (   24) TCGTACTCAGTGACG  1 
+chr9:292324-292385(+)    (   24) TCGTTAGAAATGACA  1 
+chr7:423221-423282(+)    (   25) TCGTGGTTAGTGACG  1 
+chr4:930736-930797(+)    (   24) ACGTATCAAGTGATA  1 
+chr4:431603-431664(+)    (   24) TCGTATTAAACGATG  1 
+chr4:242139-242200(+)    (   24) ACGTACAGAATGACA  1 
+chr14:405764-405825(+)   (   24) GCGTATATAGTGATA  1 
+chr11:21470-21531(+)     (   24) TCGTAAAGAATGACT  1 
+chr13:245891-245952(+)   (   25) TCGTTAAAAACGACA  1 
+chr14:174739-174800(+)   (   17) CCGTATGTAATGACC  1 
+chr5:404498-404559(+)    (   24) TCGTCGAAAATGACC  1 
+chr11:429118-429179(+)   (   26) TCGTATCACATGATA  1 
+chr7:974625-974686(+)    (   24) TCGTTGAAAACGATG  1 
+chr14:91640-91701(+)     (   24) TCGTAGTGAATGACA  1 
+chr12:198224-198285(+)   (   24) TCGTGAATAACGATC  1 
+chr4:636177-636238(+)    (   24) CCGTGCCGGGTGATA  1 
+chr1:62634-62695(+)      (   24) TCGTACAATATGATA  1 
+chr7:625333-625394(+)    (   24) TCGTCTTACGTGACA  1 
+chr7:272056-272117(+)    (   24) GCGTACATAGTGACA  1 
+chr4:73426-73487(+)      (   24) CCGTCGGAAACGATA  1 
+chr13:337609-337670(+)   (   24) TCGTAACAAGTGACT  1 
+chr7:131370-131431(+)    (   24) TCGTACGTAACGACT  1 
+chr14:408154-408215(+)   (   24) CCGTCGACCGTGATA  1 
+chr12:704634-704695(+)   (   24) TCGTACGACACGATG  1 
+chr11:385222-385283(+)   (   40) CCGTTCAAGGCGATT  1 
+chr7:1027102-1027163(+)  (   14) ACGTTTTTAGTGATA  1 
+chr7:23427-23488(+)      (   24) CCGTCCGGCATGATA  1 
+chr6:225120-225181(+)    (   24) TCGTGCAGCGCGACC  1 
+chr16:593999-594060(+)   (   23) TCGTACTGAACGATT  1 
+chr1:45417-45478(+)      (   24) TCGTCCGAGATGATT  1 
+chr16:641533-641594(+)   (   24) ACGTGCGAAGCGATC  1 
+chr7:905517-905578(+)    (   11) CCGTCTGCAGCGATG  1 
+chr14:57996-58057(+)     (   24) TCGTACTTCGTGACT  1 
+chr12:605094-605155(+)   (   24) CCGTATTGAATGACC  1 
+chr5:382332-382393(+)    (   19) TCGTACAATATGATG  1 
+chr4:62211-62272(+)      (   24) TCGTAAGACATGATC  1 
+chr1:45295-45356(+)      (   24) CCGTGGCAAATGATT  1 
+chr14:350084-350145(+)   (   24) CCGTTGGACGTGATG  1 
+chr3:164300-164361(+)    (   24) TCGTCATTAACGATA  1 
+chr6:225257-225318(+)    (   13) CCGTGCGGCGCGATT  1 
+chr15:370981-371042(+)   (   24) CCGTCATCAATGATA  1 
+chr15:631980-632041(+)   (   24) CCGTTGCTAGTGATT  1 
+chr4:1055001-1055062(+)  (   24) CCGTACAAAATGAGT  1 
+chr2:159937-159998(+)    (   24) TCGTTAAAAGGGATA  1 
+chr15:511357-511418(+)   (    3) TCGTATTATGTGACA  1 
+chr13:243982-244043(+)   (   24) CCGTTCATAGTGAGG  1 
+chr13:861309-861370(+)   (   19) TCGTATAAAGAGATG  1 
+chr14:507448-507509(+)   (   24) TCGTACAAAATTATA  1 
+chr7:76569-76630(+)      (   24) TCGTCAACTGTGATA  1 
+chr4:190698-190759(+)    (   24) CCGTACAGAACGAGT  1 
+chr13:271980-272041(+)   (   24) CCGTATAAAAGCACA  1 
+//
+
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 position-specific scoring matrix
+--------------------------------------------------------------------------------
+log-odds matrix: alength= 4 w= 15 n= 9400 bayes= 6.03294 E= 1.7e-484 
+  -199     57   -424    103 
+ -1425    237  -1425  -1425 
+ -1425  -1425    237  -1425 
+ -1425  -1425  -1425    171 
+    61    -72     40    -95 
+   -77     54    -60     42 
+    99   -178     -7   -104 
+    62   -124    -48      1 
+   129    -85    -65   -390 
+    44  -1425    159  -1425 
+  -590      1   -424    137 
+ -1425   -524    235   -590 
+   171  -1425  -1425  -1425 
+ -1425     35   -365    127 
+    95    -99    -29    -99 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 position-specific probability matrix
+--------------------------------------------------------------------------------
+letter-probability matrix: alength= 4 w= 15 nsites= 195 E= 1.7e-484 
+ 0.076923  0.287179  0.010256  0.625641 
+ 0.000000  1.000000  0.000000  0.000000 
+ 0.000000  0.000000  1.000000  0.000000 
+ 0.000000  0.000000  0.000000  1.000000 
+ 0.466667  0.117949  0.256410  0.158974 
+ 0.179487  0.282051  0.128205  0.410256 
+ 0.610256  0.056410  0.184615  0.148718 
+ 0.471795  0.082051  0.138462  0.307692 
+ 0.748718  0.107692  0.123077  0.020513 
+ 0.415385  0.000000  0.584615  0.000000 
+ 0.005128  0.194872  0.010256  0.789744 
+ 0.000000  0.005128  0.989744  0.005128 
+ 1.000000  0.000000  0.000000  0.000000 
+ 0.000000  0.246154  0.015385  0.738462 
+ 0.589744  0.097436  0.158974  0.153846 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 regular expression
+--------------------------------------------------------------------------------
+[TC]CGT[AG][TC]A[AT]A[GA]TGA[TC]A
+--------------------------------------------------------------------------------
+
+
+
+
+Time  8.41 secs.
+
+********************************************************************************
+
+
+********************************************************************************
+MOTIF  2 MEME	width =  11  sites =   8  llr = 100  E-value = 2.1e+003
+********************************************************************************
+--------------------------------------------------------------------------------
+	Motif 2 Description
+--------------------------------------------------------------------------------
+Simplified        A  :::::::8:::
+pos.-specific     C  ::35:aa:9a1
+probability       G  61::9::31:9
+matrix            T  49851::::::
+
+         bits    2.4      **  * 
+                 2.1      **  * 
+                 1.9      ** ***
+                 1.7     *** ***
+Relative         1.4     *** ***
+Entropy          1.2 **  *** ***
+(18.1 bits)      0.9 ***********
+                 0.7 ***********
+                 0.5 ***********
+                 0.2 ***********
+                 0.0 -----------
+
+Multilevel           GTTCGCCACCG
+consensus            T CT   G   
+sequence                        
+                                
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 2 sites sorted by position p-value
+--------------------------------------------------------------------------------
+Sequence name            Strand  Start   P-value               Site  
+-------------            ------  ----- ---------            -----------
+chr3:258728-258789(+)        +     40  1.48e-07 CAAATGACAT GTTTGCCACCG ATTATAAAAC
+chr5:82878-82939(+)          +     11  3.12e-07 AAAATTTCAA TTTCGCCACCG AGCCGTGTAT
+chr8:164841-164902(+)        +      6  5.93e-07      TCGCC TTTTGCCACCG TAAAACACAT
+chr4:330827-330888(+)        -     39  5.93e-07 ACGTCGACCA TTTTGCCACCG TGTCACTGTG
+chr4:1201965-1202026(+)      -     51  8.96e-07          . GTTCGCCACCC ATAGCACTAG
+chr5:225550-225611(+)        +     25  1.18e-06 AAAAGCCGGC GGTCGCCGCCG GAGATGGTTG
+chr8:55495-55556(+)          -     26  2.86e-06 GCGTCCAGTA GTCCGCCGGCG CTTCGCGGAG
+chr12:605094-605155(+)       -     49  3.65e-06         AT GTCTTCCACCG TCGATTCAAG
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 2 block diagrams
+--------------------------------------------------------------------------------
+SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+chr3:258728-258789(+)             1.5e-07  39_[+2]_11
+chr5:82878-82939(+)               3.1e-07  10_[+2]_40
+chr8:164841-164902(+)             5.9e-07  5_[+2]_45
+chr4:330827-330888(+)             5.9e-07  38_[-2]_12
+chr4:1201965-1202026(+)             9e-07  50_[-2]
+chr5:225550-225611(+)             1.2e-06  24_[+2]_26
+chr8:55495-55556(+)               2.9e-06  25_[-2]_25
+chr12:605094-605155(+)            3.7e-06  48_[-2]_2
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 2 in BLOCKS format
+--------------------------------------------------------------------------------
+BL   MOTIF 2 width=11 seqs=8
+chr3:258728-258789(+)    (   40) GTTTGCCACCG  1 
+chr5:82878-82939(+)      (   11) TTTCGCCACCG  1 
+chr8:164841-164902(+)    (    6) TTTTGCCACCG  1 
+chr4:330827-330888(+)    (   39) TTTTGCCACCG  1 
+chr4:1201965-1202026(+)  (   51) GTTCGCCACCC  1 
+chr5:225550-225611(+)    (   25) GGTCGCCGCCG  1 
+chr8:55495-55556(+)      (   26) GTCCGCCGGCG  1 
+chr12:605094-605155(+)   (   49) GTCTTCCACCG  1 
+//
+
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 2 position-specific scoring matrix
+--------------------------------------------------------------------------------
+log-odds matrix: alength= 4 w= 11 n= 10200 bayes= 11.0526 E= 2.1e+003 
+  -965   -965    169     29 
+  -965   -965    -63    151 
+  -965     37   -965    129 
+  -965    137   -965     71 
+  -965   -965    217   -129 
+  -965    237   -965   -965 
+  -965    237   -965   -965 
+   129   -965     37   -965 
+  -965    217    -63   -965 
+  -965    237   -965   -965 
+  -965    -63    217   -965 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 2 position-specific probability matrix
+--------------------------------------------------------------------------------
+letter-probability matrix: alength= 4 w= 11 nsites= 8 E= 2.1e+003 
+ 0.000000  0.000000  0.625000  0.375000 
+ 0.000000  0.000000  0.125000  0.875000 
+ 0.000000  0.250000  0.000000  0.750000 
+ 0.000000  0.500000  0.000000  0.500000 
+ 0.000000  0.000000  0.875000  0.125000 
+ 0.000000  1.000000  0.000000  0.000000 
+ 0.000000  1.000000  0.000000  0.000000 
+ 0.750000  0.000000  0.250000  0.000000 
+ 0.000000  0.875000  0.125000  0.000000 
+ 0.000000  1.000000  0.000000  0.000000 
+ 0.000000  0.125000  0.875000  0.000000 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 2 regular expression
+--------------------------------------------------------------------------------
+[GT]T[TC][CT]GCC[AG]CCG
+--------------------------------------------------------------------------------
+
+
+
+
+Time 14.52 secs.
+
+********************************************************************************
+
+
+********************************************************************************
+MOTIF  3 MEME	width =   8  sites =  38  llr = 306  E-value = 2.8e+003
+********************************************************************************
+--------------------------------------------------------------------------------
+	Motif 3 Description
+--------------------------------------------------------------------------------
+Simplified        A  44::::::
+pos.-specific     C  1::::::a
+probability       G  :1::::::
+matrix            T  44aaaaa:
+
+         bits    2.4        *
+                 2.1        *
+                 1.9        *
+                 1.7   ******
+Relative         1.4   ******
+Entropy          1.2   ******
+(11.6 bits)      0.9   ******
+                 0.7   ******
+                 0.5 ********
+                 0.2 ********
+                 0.0 --------
+
+Multilevel           TTTTTTTC
+consensus            AA      
+sequence                     
+                             
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 3 sites sorted by position p-value
+--------------------------------------------------------------------------------
+Sequence name            Strand  Start   P-value              Site
+-------------            ------  ----- ---------            --------
+chr14:507448-507509(+)       +      6  1.95e-04      TTTCT ATTTTTTC GATGGCCTTC
+chr7:465574-465635(+)        +     43  1.95e-04 TGACGATTGT TTTTTTTC TATATTTTTT
+chr2:159937-159998(+)        +     51  1.95e-04 GCCCTTTTGT TTTTTTTC TGT       
+chr5:404498-404559(+)        +      2  1.95e-04          T TTTTTTTC GAAACTTTAC
+chr16:792528-792589(+)       -     41  1.95e-04 GGTACAGTTT AATTTTTC CACCGTGTAA
+chr13:789973-790034(+)       -      1  1.95e-04 ATTTTTCACT TTTTTTTC           
+chr4:190698-190759(+)        +     16  1.95e-04 TAAATCCTAA AATTTTTC ACTCGTTCTG
+chr10:684366-684427(+)       -     15  1.95e-04 ACAATGATTT AATTTTTC ATTACCTTAT
+chr2:299959-300020(+)        -     54  1.95e-04          . AATTTTTC ACTTCTCACT
+chr15:606299-606360(+)       +      3  1.95e-04         AA ATTTTTTC CCGCTCGCAC
+chr7:131370-131431(+)        -     41  1.95e-04 AAATTATTCA AATTTTTC ATTCGTACGT
+chr4:1055001-1055062(+)      -     46  1.95e-04   AGGAAATG TATTTTTC CCGTCTACCG
+chr7:750229-750290(+)        -      7  1.95e-04 GAAATGTCTG TATTTTTC AAATTT    
+chr5:225550-225611(+)        -     47  1.95e-04    TGCCCCC TTTTTTTC TCAACCATCT
+chr4:199809-199870(+)        +     50  1.95e-04 GAAACTGAAA TTTTTTTC GTTT      
+chr4:1150614-1150675(+)      -     12  1.95e-04 GAACGGCTAA AATTTTTC AGCTTGCTAC
+chr4:1020475-1020536(+)      +     50  1.95e-04 TGGGCTACCT TTTTTTTC CTTT      
+chr3:103466-103527(+)        +      1  1.95e-04          . TTTTTTTC ACCTTCAAGT
+chr1:45295-45356(+)          -      6  1.95e-04 GGGGTCATCC TTTTTTTC TGTTA     
+chr16:482064-482125(+)       +      8  1.95e-04    TCTGCTT TTTTTTTC AACATCTGCC
+chr15:186861-186922(+)       +     16  1.95e-04 GAGCATCTAA AATTTTTC AGTCACCTTT
+chr12:73268-73329(+)         -      8  1.95e-04 CAGGTTCCAA AATTTTTC ATTCAGC   
+chr12:514919-514980(+)       +     52  1.95e-04 CTTTCTTTTT TTTTTTTC AC        
+chr12:127367-127428(+)       -     48  1.95e-04     ATATCA AATTTTTC AAAAAAATGT
+chr11:75651-75712(+)         -     54  1.95e-04          . TTTTTTTC TTATTGGGTG
+chr11:592661-592722(+)       -     10  1.95e-04 ACGATTTGAA AATTTTTC ATTTTTTTG 
+chr11:417016-417077(+)       +     11  1.95e-04 TTATTGCTGA AATTTTTC ATATTTCGTC
+chr11:385381-385442(+)       +      2  1.95e-04          A AATTTTTC TAACTTTTCT
+chr8:267346-267407(+)        +     49  3.19e-04 ATTCTCGTGC AGTTTTTC AGCGA     
+chr7:974625-974686(+)        +     16  3.19e-04 AATCTCGACA TGTTTTTC CATCGTTTTC
+chr11:402218-402279(+)       -      2  3.19e-04 TGTATTCCCG CTTTTTTC G         
+chr14:466700-466761(+)       -     52  3.19e-04         AC CATTTTTC GTCTTGTTCT
+chr4:836152-836213(+)        +     11  3.19e-04 GGGAGTAGGC TGTTTTTC GATAGAGTGA
+chr4:330827-330888(+)        +     11  3.19e-04 AACCAACGCC AGTTTTTC GTTGCTCGTG
+chr15:722717-722778(+)       +     50  3.19e-04 GCGCGCTTTC CTTTTTTC TTTT      
+chr15:256195-256256(+)       +     44  3.19e-04 TACGATCTCA TGTTTTTC GGATTTCGGA
+chr12:82150-82211(+)         -     53  3.19e-04          T CATTTTTC TAAAAGAAAC
+chr11:435070-435131(+)       -     47  3.19e-04    TTTTTTC CTTTTTTC AGTTTTAGGA
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 3 block diagrams
+--------------------------------------------------------------------------------
+SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+chr14:507448-507509(+)            0.00019  5_[+3]_48
+chr7:465574-465635(+)             0.00019  42_[+3]_11
+chr2:159937-159998(+)             0.00019  50_[+3]_3
+chr5:404498-404559(+)             0.00019  1_[+3]_52
+chr16:792528-792589(+)            0.00019  40_[-3]_13
+chr13:789973-790034(+)            0.00019  [-3]_53
+chr4:190698-190759(+)             0.00019  15_[+3]_38
+chr10:684366-684427(+)            0.00019  14_[-3]_39
+chr2:299959-300020(+)             0.00019  53_[-3]
+chr15:606299-606360(+)            0.00019  2_[+3]_51
+chr7:131370-131431(+)             0.00019  40_[-3]_13
+chr4:1055001-1055062(+)           0.00019  45_[-3]_8
+chr7:750229-750290(+)             0.00019  6_[-3]_47
+chr5:225550-225611(+)             0.00019  46_[-3]_7
+chr4:199809-199870(+)             0.00019  49_[+3]_4
+chr4:1150614-1150675(+)           0.00019  11_[-3]_42
+chr4:1020475-1020536(+)           0.00019  49_[+3]_4
+chr3:103466-103527(+)             0.00019  [+3]_53
+chr1:45295-45356(+)               0.00019  5_[-3]_48
+chr16:482064-482125(+)            0.00019  7_[+3]_46
+chr15:186861-186922(+)            0.00019  15_[+3]_38
+chr12:73268-73329(+)              0.00019  7_[-3]_46
+chr12:514919-514980(+)            0.00019  51_[+3]_2
+chr12:127367-127428(+)            0.00019  47_[-3]_6
+chr11:75651-75712(+)              0.00019  53_[-3]
+chr11:592661-592722(+)            0.00019  9_[-3]_44
+chr11:417016-417077(+)            0.00019  10_[+3]_43
+chr11:385381-385442(+)            0.00019  1_[+3]_52
+chr8:267346-267407(+)             0.00032  48_[+3]_5
+chr7:974625-974686(+)             0.00032  15_[+3]_38
+chr11:402218-402279(+)            0.00032  1_[-3]_52
+chr14:466700-466761(+)            0.00032  51_[-3]_2
+chr4:836152-836213(+)             0.00032  10_[+3]_43
+chr4:330827-330888(+)             0.00032  10_[+3]_43
+chr15:722717-722778(+)            0.00032  49_[+3]_4
+chr15:256195-256256(+)            0.00032  43_[+3]_10
+chr12:82150-82211(+)              0.00032  52_[-3]_1
+chr11:435070-435131(+)            0.00032  46_[-3]_7
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 3 in BLOCKS format
+--------------------------------------------------------------------------------
+BL   MOTIF 3 width=8 seqs=38
+chr14:507448-507509(+)   (    6) ATTTTTTC  1 
+chr7:465574-465635(+)    (   43) TTTTTTTC  1 
+chr2:159937-159998(+)    (   51) TTTTTTTC  1 
+chr5:404498-404559(+)    (    2) TTTTTTTC  1 
+chr16:792528-792589(+)   (   41) AATTTTTC  1 
+chr13:789973-790034(+)   (    1) TTTTTTTC  1 
+chr4:190698-190759(+)    (   16) AATTTTTC  1 
+chr10:684366-684427(+)   (   15) AATTTTTC  1 
+chr2:299959-300020(+)    (   54) AATTTTTC  1 
+chr15:606299-606360(+)   (    3) ATTTTTTC  1 
+chr7:131370-131431(+)    (   41) AATTTTTC  1 
+chr4:1055001-1055062(+)  (   46) TATTTTTC  1 
+chr7:750229-750290(+)    (    7) TATTTTTC  1 
+chr5:225550-225611(+)    (   47) TTTTTTTC  1 
+chr4:199809-199870(+)    (   50) TTTTTTTC  1 
+chr4:1150614-1150675(+)  (   12) AATTTTTC  1 
+chr4:1020475-1020536(+)  (   50) TTTTTTTC  1 
+chr3:103466-103527(+)    (    1) TTTTTTTC  1 
+chr1:45295-45356(+)      (    6) TTTTTTTC  1 
+chr16:482064-482125(+)   (    8) TTTTTTTC  1 
+chr15:186861-186922(+)   (   16) AATTTTTC  1 
+chr12:73268-73329(+)     (    8) AATTTTTC  1 
+chr12:514919-514980(+)   (   52) TTTTTTTC  1 
+chr12:127367-127428(+)   (   48) AATTTTTC  1 
+chr11:75651-75712(+)     (   54) TTTTTTTC  1 
+chr11:592661-592722(+)   (   10) AATTTTTC  1 
+chr11:417016-417077(+)   (   11) AATTTTTC  1 
+chr11:385381-385442(+)   (    2) AATTTTTC  1 
+chr8:267346-267407(+)    (   49) AGTTTTTC  1 
+chr7:974625-974686(+)    (   16) TGTTTTTC  1 
+chr11:402218-402279(+)   (    2) CTTTTTTC  1 
+chr14:466700-466761(+)   (   52) CATTTTTC  1 
+chr4:836152-836213(+)    (   11) TGTTTTTC  1 
+chr4:330827-330888(+)    (   11) AGTTTTTC  1 
+chr15:722717-722778(+)   (   50) CTTTTTTC  1 
+chr15:256195-256256(+)   (   44) TGTTTTTC  1 
+chr12:82150-82211(+)     (   53) CATTTTTC  1 
+chr11:435070-435131(+)   (   47) CTTTTTTC  1 
+//
+
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 3 position-specific scoring matrix
+--------------------------------------------------------------------------------
+log-odds matrix: alength= 4 w= 8 n= 10800 bayes= 9.04552 E= 2.8e+003 
+    46    -56  -1189     55 
+    46  -1189    -56     55 
+ -1189  -1189  -1189    171 
+ -1189  -1189  -1189    171 
+ -1189  -1189  -1189    171 
+ -1189  -1189  -1189    171 
+ -1189  -1189  -1189    171 
+ -1189    237  -1189  -1189 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 3 position-specific probability matrix
+--------------------------------------------------------------------------------
+letter-probability matrix: alength= 4 w= 8 nsites= 38 E= 2.8e+003 
+ 0.421053  0.131579  0.000000  0.447368 
+ 0.421053  0.000000  0.131579  0.447368 
+ 0.000000  0.000000  0.000000  1.000000 
+ 0.000000  0.000000  0.000000  1.000000 
+ 0.000000  0.000000  0.000000  1.000000 
+ 0.000000  0.000000  0.000000  1.000000 
+ 0.000000  0.000000  0.000000  1.000000 
+ 0.000000  1.000000  0.000000  0.000000 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 3 regular expression
+--------------------------------------------------------------------------------
+[TA][TA]TTTTTC
+--------------------------------------------------------------------------------
+
+
+
+
+Time 20.61 secs.
+
+********************************************************************************
+
+
+********************************************************************************
+SUMMARY OF MOTIFS
+********************************************************************************
+
+--------------------------------------------------------------------------------
+	Combined block diagrams: non-overlapping sites with p-value < 0.0001
+--------------------------------------------------------------------------------
+SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+chr10:116546-116607(+)           6.46e-03  23_[+1(2.46e-06)]_23
+chr10:136343-136404(+)           6.18e-04  23_[-1(4.14e-06)]_23
+chr10:316573-316634(+)           6.63e-05  23_[+1(7.24e-06)]_23
+chr10:449048-449109(+)           4.91e-03  23_[-1(1.14e-06)]_23
+chr10:54227-54288(+)             4.50e-04  23_[-1(1.58e-06)]_23
+chr10:608088-608149(+)           1.47e-04  23_[+1(1.45e-07)]_23
+chr10:663239-663300(+)           2.75e-03  23_[+1(1.84e-06)]_23
+chr10:83865-83926(+)             7.30e-03  23_[+1(6.53e-06)]_23
+chr10:94821-94882(+)             1.01e-03  23_[-1(4.55e-07)]_23
+chr11:125589-125650(+)           2.55e-03  23_[+1(5.40e-07)]_23
+chr11:385222-385283(+)           1.06e-02  7_[+1(5.09e-05)]_17_[-1(1.47e-05)]_\
+    7
+chr11:385381-385442(+)           2.01e-04  23_[+1(6.53e-06)]_23
+chr11:417016-417077(+)           1.43e-04  23_[+1(9.68e-07)]_23
+chr11:435070-435131(+)           5.64e-04  23_[+1(2.46e-06)]_23
+chr11:499917-499978(+)           1.01e-02  23_[+1(2.46e-06)]_23
+chr11:513261-513322(+)           4.36e-05  23_[+1(1.88e-07)]_23
+chr11:549417-549478(+)           4.08e-03  23_[-1(2.46e-06)]_23
+chr11:592661-592722(+)           8.81e-05  23_[+1(4.55e-07)]_23
+chr11:75651-75712(+)             8.24e-05  23_[-1(7.24e-06)]_23
+chr11:99872-99933(+)             2.93e-03  23_[-1(2.12e-06)]_23
+chr12:127367-127428(+)           1.18e-04  23_[+1(1.35e-06)]_23
+chr12:194248-194309(+)           1.53e-03  23_[-1(3.70e-07)]_23
+chr12:198224-198285(+)           4.60e-03  23_[-1(9.64e-06)]_23
+chr12:253211-253272(+)           4.46e-03  23_[+1(3.66e-06)]_23
+chr12:332244-332305(+)           5.59e-03  6_[-1(2.86e-05)]_9_[+1(7.24e-06)]_\
+    16
+chr12:514919-514980(+)           4.60e-05  23_[-1(1.88e-07)]_23
+chr12:672925-672986(+)           1.62e-04  23_[+1(6.54e-07)]_23
+chr12:704634-704695(+)           3.15e-03  23_[-1(1.36e-05)]_23
+chr12:73268-73329(+)             1.27e-04  23_[-1(1.58e-06)]_23
+chr12:82150-82211(+)             1.31e-04  23_[-1(4.55e-07)]_23
+chr12:912422-912483(+)           4.32e-03  23_[+1(9.68e-07)]_23
+chr12:921542-921603(+)           1.02e-02  23_[-1(4.67e-06)]_23
+chr13:104306-104367(+)           3.64e-03  23_[+1(1.58e-06)]_23
+chr13:392597-392658(+)           5.20e-04  23_[+1(5.40e-07)]_23
+chr13:408367-408428(+)           4.86e-04  23_[+1(3.23e-06)]_23
+chr13:69833-69894(+)             4.77e-03  23_[-1(3.23e-06)]_23
+chr13:861211-861272(+)           4.08e-03  23_[+1(2.46e-06)]_23
+chr13:861309-861370(+)           3.41e-02  18_[+1(2.70e-05)]_28
+chr14:160487-160548(+)           3.67e-03  23_[-1(2.84e-06)]_23
+chr14:174739-174800(+)           9.05e-03  16_[+1(8.78e-06)]_4_[-1(2.10e-05)]_\
+    11
+chr14:187854-187915(+)           7.89e-04  23_[+1(9.68e-07)]_23
+chr14:34547-34608(+)             1.34e-03  23_[-1(5.40e-07)]_23
+chr14:350084-350145(+)           2.07e-02  23_[-1(1.83e-05)]_23
+chr14:400663-400724(+)           3.73e-04  23_[+1(1.88e-07)]_23
+chr14:405764-405825(+)           1.74e-02  23_[-1(7.98e-06)]_23
+chr14:559468-559529(+)           8.37e-03  23_[-1(5.86e-06)]_23
+chr14:57795-57856(+)             4.33e-04  23_[-1(1.58e-06)]_23
+chr14:57996-58057(+)             1.01e-02  23_[+1(1.71e-05)]_23
+chr14:778976-779037(+)           6.88e-03  23_[-1(5.86e-06)]_23
+chr15:186861-186922(+)           4.30e-04  23_[-1(1.71e-05)]_1_[-1(5.86e-06)]_\
+    7
+chr15:201905-201966(+)           5.07e-03  23_[-1(2.46e-06)]_23
+chr15:256195-256256(+)           2.68e-04  23_[-1(1.14e-06)]_23
+chr15:413681-413742(+)           7.58e-04  23_[-1(1.84e-06)]_23
+chr15:431989-432050(+)           7.57e-03  23_[-1(1.84e-06)]_23
+chr15:544486-544547(+)           7.51e-03  5_[+1(8.78e-06)]_3_[+1(3.66e-06)]_\
+    23
+chr15:722717-722778(+)           7.22e-04  23_[-1(2.84e-06)]_23
+chr15:99554-99615(+)             9.27e-04  23_[+1(9.68e-07)]_23
+chr16:482064-482125(+)           7.13e-04  23_[+1(6.53e-06)]_23
+chr16:95294-95355(+)             7.02e-04  23_[-1(3.70e-07)]_23
+chr1:108765-108826(+)            6.44e-04  23_[-1(4.55e-07)]_23
+chr1:45295-45356(+)              1.61e-04  23_[-1(1.83e-05)]_23
+chr1:61140-61201(+)              1.56e-03  23_[-1(9.68e-07)]_23
+chr1:62634-62695(+)              1.27e-02  23_[-1(1.06e-05)]_1_[-1(3.57e-05)]_\
+    7
+chr2:141076-141137(+)            1.13e-03  23_[+1(1.14e-06)]_23
+chr2:145986-146047(+)            1.56e-03  23_[-1(7.24e-06)]_23
+chr2:216517-216578(+)            5.16e-03  23_[-1(1.58e-06)]_23
+chr2:392511-392572(+)            1.14e-03  23_[-1(6.53e-06)]_23
+chr2:444855-444916(+)            6.54e-03  23_[-1(1.84e-06)]_23
+chr2:452379-452440(+)            4.06e-04  23_[-1(1.88e-07)]_23
+chr2:535058-535119(+)            9.11e-03  23_[+1(2.46e-06)]_23
+chr2:75045-75106(+)              1.23e-02  23_[-1(3.66e-06)]_23
+chr2:770734-770795(+)            8.92e-03  23_[+1(5.24e-06)]_23
+chr3:103466-103527(+)            1.26e-04  23_[-1(3.66e-06)]_23
+chr3:164300-164361(+)            2.94e-02  23_[-1(1.97e-05)]_23
+chr3:258728-258789(+)            1.27e-06  23_[+1(5.24e-06)]_1_[+2(1.48e-07)]_\
+    11
+chr4:1020475-1020536(+)          4.58e-04  23_[-1(4.67e-06)]_23
+chr4:1030352-1030413(+)          2.78e-04  23_[+1(8.64e-08)]_23
+chr4:1150614-1150675(+)          1.75e-04  23_[+1(1.35e-06)]_23
+chr4:1196400-1196461(+)          1.21e-03  23_[+1(5.40e-07)]_23
+chr4:1201965-1202026(+)          9.84e-07  23_[-1(6.54e-07)]_12_[-2(8.96e-07)]
+chr4:1277427-1277488(+)          1.87e-03  23_[-1(1.47e-05)]_[-1(5.86e-06)]_8
+chr4:1317955-1318016(+)          1.19e-03  23_[+1(8.09e-07)]_23
+chr4:1328603-1328664(+)          1.21e-03  23_[-1(1.14e-06)]_23
+chr4:199809-199870(+)            2.10e-04  23_[-1(3.23e-06)]_23
+chr4:242139-242200(+)            7.77e-03  23_[+1(7.98e-06)]_23
+chr4:251373-251434(+)            1.32e-05  23_[+1(1.84e-06)]_23
+chr4:330827-330888(+)            2.99e-08  23_[+1(5.40e-07)]_[-2(5.93e-07)]_12
+chr4:392600-392661(+)            3.97e-04  23_[+1(2.30e-07)]_23
+chr4:403525-403586(+)            1.42e-03  23_[-1(1.14e-06)]_23
+chr4:431603-431664(+)            2.88e-03  23_[-1(7.98e-06)]_23
+chr4:73426-73487(+)              1.11e-03  23_[-1(1.16e-05)]_23
+chr4:836152-836213(+)            1.00e-02  40_[-2(7.86e-05)]_10
+chr4:867872-867933(+)            1.16e-02  23_[-1(5.86e-06)]_23
+chr4:930736-930797(+)            1.03e-02  23_[+1(7.98e-06)]_7_[+1(3.98e-05)]_\
+    1
+chr5:123455-123516(+)            6.05e-03  22_[+1(1.58e-06)]_1_[+1(1.25e-05)]_\
+    8
+chr5:167691-167752(+)            2.05e-04  23_[-1(8.64e-08)]_23
+chr5:225550-225611(+)            9.93e-05  24_[+2(1.18e-06)]_26
+chr5:386992-387053(+)            2.80e-03  5_[+1(2.39e-05)]_11_[-1(4.67e-06)]_\
+    15
+chr5:409523-409584(+)            1.28e-03  23_[+1(5.86e-06)]_23
+chr5:82878-82939(+)              4.60e-07  10_[+2(3.12e-07)]_2_[+1(8.09e-07)]_\
+    23
+chr6:210211-210272(+)            1.95e-03  23_[+1(8.09e-07)]_23
+chr6:225120-225181(+)            1.43e-02  23_[+1(1.59e-05)]_23
+chr6:225257-225318(+)            3.71e-02  12_[+1(2.24e-05)]_7_[-1(5.09e-05)]_\
+    12
+chr6:40283-40344(+)              2.93e-05  23_[+1(2.32e-08)]_23
+chr6:54445-54506(+)              2.09e-03  23_[-1(1.35e-06)]_23
+chr7:1026748-1026809(+)          4.95e-04  23_[+1(5.40e-07)]_23
+chr7:23427-23488(+)              3.93e-03  23_[-1(1.59e-05)]_23
+chr7:272056-272117(+)            6.84e-03  23_[+1(1.16e-05)]_23
+chr7:423221-423282(+)            2.05e-03  24_[-1(7.98e-06)]_22
+chr7:428306-428367(+)            1.12e-02  23_[+1(2.84e-06)]_[+1(2.24e-05)]_8
+chr7:607224-607285(+)            1.53e-03  23_[+1(1.84e-06)]_23
+chr7:750229-750290(+)            1.72e-04  23_[+1(1.58e-06)]_23
+chr7:76569-76630(+)              2.06e-03  23_[-1(3.98e-05)]_23
+chr7:81316-81377(+)              2.47e-04  23_[-1(4.55e-07)]_23
+chr7:859661-859722(+)            8.45e-04  23_[+1(1.88e-07)]_23
+chr7:905517-905578(+)            1.56e-02  10_[+1(1.71e-05)]_10_[-1(1.83e-05)]_\
+    11
+chr7:999268-999329(+)            2.39e-03  23_[+1(1.58e-06)]_23
+chr8:164841-164902(+)            2.52e-06  5_[+2(5.93e-07)]_7_[-1(5.86e-06)]_\
+    23
+chr8:255917-255978(+)            3.12e-03  23_[+1(6.54e-07)]_23
+chr8:437107-437168(+)            1.90e-03  23_[-1(9.68e-07)]_23
+chr8:48115-48176(+)              1.10e-02  9_[-1(3.66e-06)]_17_[+1(1.97e-05)]_\
+    5
+chr8:498545-498606(+)            9.69e-03  23_[-1(3.23e-06)]_23
+chr9:113403-113464(+)            1.48e-03  23_[+1(1.84e-06)]_23
+chr9:292324-292385(+)            1.16e-02  23_[+1(7.98e-06)]_23
+chr9:375233-375294(+)            9.73e-04  23_[+1(5.40e-07)]_23
+chr14:707620-707681(+)           1.35e-02  23_[-1(6.53e-06)]_23
+chr4:1055001-1055062(+)          1.05e-03  23_[-1(2.39e-05)]_23
+chr7:131370-131431(+)            1.19e-03  23_[-1(1.25e-05)]_23
+chr16:641533-641594(+)           3.17e-02  23_[-1(1.71e-05)]_23
+chr8:422525-422586(+)            8.13e-04  23_[+1(6.54e-07)]_23
+chr14:466700-466761(+)           6.58e-04  23_[+1(6.53e-06)]_23
+chr5:422053-422114(+)            2.11e-03  23_[-1(1.14e-06)]_23
+chr6:164866-164927(+)            3.13e-03  23_[-1(2.46e-06)]_23
+chr4:1125198-1125259(+)          2.42e-03  23_[-1(9.68e-07)]_23
+chr13:243982-244043(+)           4.26e-03  23_[+1(2.54e-05)]_23
+chr14:695427-695488(+)           6.75e-03  23_[+1(2.46e-06)]_23
+chr15:606299-606360(+)           1.50e-04  23_[+1(4.14e-06)]_23
+chr13:659332-659393(+)           4.91e-04  23_[+1(1.45e-07)]_23
+chr12:721617-721678(+)           3.99e-04  23_[+1(1.35e-06)]_23
+chr15:472408-472469(+)           2.96e-03  23_[+1(2.84e-06)]_23
+chr14:694144-694205(+)           2.12e-03  23_[-1(9.68e-07)]_23
+chr8:209379-209440(+)            4.80e-03  23_[-1(1.35e-06)]_23
+chr2:299959-300020(+)            2.44e-04  23_[-1(1.35e-06)]_23
+chr13:337609-337670(+)           6.53e-03  23_[-1(1.25e-05)]_23
+chr14:91640-91701(+)             2.47e-02  23_[-1(9.64e-06)]_23
+chr11:402218-402279(+)           4.90e-05  23_[-1(8.09e-07)]_23
+chr13:397784-397845(+)           1.27e-03  23_[-1(4.67e-06)]_23
+chr9:285327-285388(+)            1.28e-03  23_[-1(5.40e-07)]_23
+chr13:271980-272041(+)           7.37e-02  61
+chr10:684366-684427(+)           7.77e-04  23_[-1(5.24e-06)]_23
+chr4:190698-190759(+)            3.18e-03  23_[-1(5.09e-05)]_23
+chr1:45417-45478(+)              6.67e-03  23_[+1(1.71e-05)]_23
+chr4:417034-417095(+)            1.48e-02  23_[-1(4.67e-06)]_23
+chr8:284713-284774(+)            5.72e-03  23_[-1(4.67e-06)]_23
+chr4:62211-62272(+)              1.36e-02  23_[-1(1.83e-05)]_23
+chr14:408154-408215(+)           1.24e-03  23_[-1(1.36e-05)]_23
+chr3:65694-65755(+)              2.30e-03  23_[+1(1.58e-06)]_23
+chr11:82747-82808(+)             3.10e-03  23_[+1(2.84e-06)]_23
+chr4:848029-848090(+)            1.34e-03  23_[-1(1.35e-06)]_23
+chr15:216431-216492(+)           9.65e-02  61
+chr13:789973-790034(+)           2.90e-04  23_[+1(1.58e-06)]_23
+chr16:792528-792589(+)           6.43e-07  23_[-1(3.66e-06)]_23
+chr9:96707-96768(+)              3.26e-04  23_[-1(2.12e-06)]_23
+chr5:382332-382393(+)            1.39e-02  18_[-1(1.83e-05)]_13_[+1(9.17e-05)]
+chr13:245891-245952(+)           9.25e-03  24_[+1(8.78e-06)]_22
+chr7:625333-625394(+)            1.24e-02  23_[-1(1.16e-05)]_23
+chr7:974625-974686(+)            4.87e-05  23_[-1(9.64e-06)]_23
+chr2:647300-647361(+)            1.32e-03  23_[+1(4.67e-06)]_23
+chr15:117537-117598(+)           6.62e-03  23_[-1(7.98e-06)]_23
+chr12:796793-796854(+)           6.88e-04  23_[-1(5.86e-06)]_23
+chr15:511357-511418(+)           1.80e-02  2_[-1(2.54e-05)]_6_[-1(3.57e-05)]_\
+    23
+chr7:1027102-1027163(+)          9.63e-03  13_[-1(1.59e-05)]_33
+chr15:1009798-1009859(+)         1.59e-02  23_[-1(4.67e-06)]_23
+chr12:605094-605155(+)           6.59e-05  23_[+1(1.83e-05)]_10_[-2(3.65e-06)]_\
+    2
+chr12:1043710-1043771(+)         9.55e-04  23_[-1(6.54e-07)]_23
+chr8:98283-98344(+)              1.50e-03  22_[-1(6.53e-06)]_24
+chr11:429118-429179(+)           2.84e-02  25_[-1(9.64e-06)]_21
+chr15:1003324-1003385(+)         8.74e-04  23_[+1(1.58e-06)]_23
+chr4:272027-272088(+)            5.77e-03  23_[+1(1.35e-06)]_23
+chr15:631980-632041(+)           4.37e-03  23_[-1(2.39e-05)]_23
+chr5:404498-404559(+)            7.18e-04  23_[+1(9.64e-06)]_23
+chr2:159937-159998(+)            2.95e-03  23_[-1(2.54e-05)]_23
+chr13:527627-527688(+)           1.63e-02  23_[-1(6.53e-06)]_23
+chr4:1087394-1087455(+)          4.50e-03  23_[-1(2.84e-06)]_23
+chr7:465574-465635(+)            2.91e-04  23_[-1(2.84e-06)]_23
+chr15:370981-371042(+)           4.75e-02  23_[-1(2.39e-05)]_23
+chr14:507448-507509(+)           1.27e-03  23_[-1(3.57e-05)]_23
+chr16:257198-257259(+)           2.90e-03  22_[-1(2.46e-06)]_24
+chr13:831557-831618(+)           4.53e-03  23_[-1(1.35e-06)]_23
+chr8:341600-341661(+)            2.21e-04  23_[+1(1.35e-06)]_23
+chr9:399634-399695(+)            3.30e-03  23_[+1(2.46e-06)]_23
+chr13:408109-408170(+)           7.69e-01  61
+chr15:817112-817173(+)           1.11e-02  23_[+1(5.24e-06)]_23
+chr8:55495-55556(+)              1.08e-02  25_[-2(2.86e-06)]_25
+chr16:593999-594060(+)           3.76e-02  22_[-1(1.71e-05)]_24
+chr15:772306-772367(+)           1.79e-04  23_[-1(1.14e-06)]_23
+chr4:636177-636238(+)            1.67e-02  23_[-1(1.06e-05)]_23
+chr11:21470-21531(+)             6.97e-03  23_[+1(8.78e-06)]_23
+chr15:738127-738188(+)           4.48e-03  23_[-1(5.86e-06)]_23
+chr8:267346-267407(+)            2.49e-05  23_[-1(2.84e-06)]_23
+--------------------------------------------------------------------------------
+
+********************************************************************************
+
+
+********************************************************************************
+Stopped because requested number of motifs (3) found.
+********************************************************************************
+
+CPU: comp-sc-0045.acib.production.int.aci.ics.psu.edu
+
+********************************************************************************

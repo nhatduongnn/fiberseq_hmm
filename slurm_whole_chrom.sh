@@ -16,6 +16,8 @@ source .venv/bin/activate
 
 mkdir -p results
 
+export PYTHONUNBUFFERED=1
+
 python run_whole_chrom.py \
     --chrom chrIII \
     --fasta "${GENOME_DIR}/yeast_UCSC-sacCer3_SGD-R64.fasta" \
