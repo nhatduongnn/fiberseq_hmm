@@ -16,6 +16,16 @@ def load_reference_sequence(fasta_path: str) -> str:
     raise ValueError(f"No sequences found in {fasta_path}")
 
 
+def load_reference_sequences(fasta_path: str) -> dict[str, str]:
+    """Load all sequences from FASTA file, return {chrom: sequence} dict."""
+    seqs = {}
+    for rec in SeqIO.parse(fasta_path, 'fasta'):
+        seqs[rec.id] = str(rec.seq).upper()
+    if not seqs:
+        raise ValueError(f"No sequences found in {fasta_path}")
+    return seqs
+
+
 def load_fibers_from_parquet(
     parquet_paths: list[str],
     fasta_path: str,
@@ -26,6 +36,7 @@ def load_fibers_from_parquet(
     min_observable: int = 20,
     chunk_size: int = 2_000_000,
     kmer_rates: dict = None,
+    ref_seq: str = None,
 ) -> list[dict]:
     """Load fibers overlapping a region, build binary observation vectors.
 
@@ -33,12 +44,17 @@ def load_fibers_from_parquet(
     vector is clipped to the positions actually covered by the fiber's alignment.
     Fibers with fewer than min_observable positions in the region are dropped.
 
+    Args:
+        ref_seq: Pre-loaded reference sequence for this chromosome. If None,
+                 loads from fasta_path (first sequence only — single-chrom use).
+
     Returns list of dicts with keys:
         read_id, strand, positions (observable A/T positions covered by fiber),
         observations (binary array), meth_positions (set of methylated positions),
         fiber_start, fiber_end (alignment bounds clipped to region)
     """
-    ref_seq = load_reference_sequence(fasta_path)
+    if ref_seq is None:
+        ref_seq = load_reference_sequence(fasta_path)
     region_seq = ref_seq[region_start:region_end]
 
     # Get observable positions for both strands (in genomic coords)

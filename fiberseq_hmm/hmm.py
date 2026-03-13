@@ -414,6 +414,191 @@ def _estimate_lambda_kmer(observations_list, distances_list, kmer_rates_list,
     return best_lam
 
 
+def baum_welch_kmer_3state(
+    observations_list: list[np.ndarray],
+    distances_list: list[np.ndarray],
+    kmer_rates_list: list[np.ndarray],
+    log_init: np.ndarray,
+    lam_nuc: float = 97.0,
+    lam_tf: float = 15.0,
+    p_enter_tf: float = 0.05,
+    open_enrichment: float = 5.0,
+    p_meth_nuc: float = 0.02,
+    p_meth_tf: float = 0.02,
+    max_iter: int = 100,
+    tol: float = 1e-4,
+) -> dict:
+    """Baum-Welch for 3-state HMM: OPEN / NUCLEOSOME / TF_BOUND.
+
+    Learns: lam_nuc, lam_tf, p_enter_tf, open_enrichment, p_meth_nuc, p_meth_tf.
+
+    Returns:
+        dict with learned params and ll_history
+    """
+    from .transitions import make_distance_log_transition_matrices_3state
+    from .emissions import make_kmer_log_emission_seq_3state
+
+    n_states = 3
+    ll_history = []
+
+    for iteration in range(max_iter):
+        # Sufficient statistics
+        weighted_meth_open = 0.0
+        weighted_rate_open = 0.0
+        total_gamma_open = 0.0
+        weighted_meth_nuc = 0.0
+        total_gamma_nuc = 0.0
+        weighted_meth_tf = 0.0
+        total_gamma_tf = 0.0
+        init_acc = np.full(n_states, -np.inf)
+        total_ll = 0.0
+
+        for obs, distances, kmer_rates in zip(observations_list, distances_list, kmer_rates_list):
+            T = len(obs)
+            if T == 0:
+                continue
+
+            log_trans_seq = make_distance_log_transition_matrices_3state(
+                distances, lam_nuc, lam_tf, p_enter_tf)
+            log_emit_seq = make_kmer_log_emission_seq_3state(
+                kmer_rates, open_enrichment, p_meth_nuc, p_meth_tf)
+            log_alpha = forward(log_trans_seq, log_emit_seq, log_init, obs)
+            log_beta = backward(log_trans_seq, log_emit_seq, obs)
+            ll = log_likelihood(log_alpha)
+            total_ll += ll
+
+            log_gamma = log_alpha + log_beta
+            log_norm = logsumexp(log_gamma, axis=1, keepdims=True)
+            gamma = np.exp(log_gamma - log_norm)  # (T, 3)
+
+            init_acc = np.logaddexp(init_acc, log_gamma[0] - log_norm[0].item())
+
+            obs_float = obs.astype(np.float64)
+            g_open = gamma[:, 0]
+            g_nuc = gamma[:, 1]
+            g_tf = gamma[:, 2]
+
+            weighted_meth_open += np.dot(g_open, obs_float)
+            weighted_rate_open += np.dot(g_open, kmer_rates)
+            total_gamma_open += np.sum(g_open)
+            weighted_meth_nuc += np.dot(g_nuc, obs_float)
+            total_gamma_nuc += np.sum(g_nuc)
+            weighted_meth_tf += np.dot(g_tf, obs_float)
+            total_gamma_tf += np.sum(g_tf)
+
+        ll_history.append(total_ll)
+        print(f"  Iter {iteration+1}: LL={total_ll:.1f}, lam_nuc={lam_nuc:.1f}, "
+              f"lam_tf={lam_tf:.1f}, p_enter_tf={p_enter_tf:.4f}, "
+              f"enrich={open_enrichment:.2f}, p_nuc={p_meth_nuc:.4f}, p_tf={p_meth_tf:.4f}")
+
+        if len(ll_history) >= 2 and abs(ll_history[-1] - ll_history[-2]) < tol:
+            break
+
+        # M-step: open_enrichment
+        if weighted_rate_open > 0:
+            open_enrichment = np.clip(weighted_meth_open / weighted_rate_open, 1.0, 50.0)
+
+        # M-step: p_meth_nuc
+        if total_gamma_nuc > 0:
+            p_meth_nuc = np.clip(weighted_meth_nuc / total_gamma_nuc, 1e-6, 0.5)
+
+        # M-step: p_meth_tf
+        if total_gamma_tf > 0:
+            p_meth_tf = np.clip(weighted_meth_tf / total_gamma_tf, 1e-6, 0.5)
+
+        # M-step: transition parameters via grid search
+        lam_nuc, lam_tf, p_enter_tf = _estimate_params_3state(
+            observations_list, distances_list, kmer_rates_list,
+            log_init, lam_nuc, lam_tf, p_enter_tf,
+            open_enrichment, p_meth_nuc, p_meth_tf)
+
+        # M-step: initial probs
+        log_init = init_acc - logsumexp(init_acc)
+
+    return {
+        'lam_nuc': lam_nuc,
+        'lam_tf': lam_tf,
+        'p_enter_tf': p_enter_tf,
+        'open_enrichment': open_enrichment,
+        'p_meth_nuc': p_meth_nuc,
+        'p_meth_tf': p_meth_tf,
+        'log_init': log_init,
+        'll_history': ll_history,
+    }
+
+
+def _estimate_params_3state(observations_list, distances_list, kmer_rates_list,
+                             log_init, lam_nuc, lam_tf, p_enter_tf,
+                             open_enrichment, p_meth_nuc, p_meth_tf,
+                             max_fibers=100):
+    """Estimate lam_nuc, lam_tf, p_enter_tf via alternating 1D grid search."""
+    from .transitions import make_distance_log_transition_matrices_3state
+    from .emissions import make_kmer_log_emission_seq_3state
+
+    n = len(observations_list)
+    if n > max_fibers:
+        rng = np.random.default_rng(42)
+        idx = rng.choice(n, max_fibers, replace=False)
+        obs_sub = [observations_list[i] for i in idx]
+        dist_sub = [distances_list[i] for i in idx]
+        rate_sub = [kmer_rates_list[i] for i in idx]
+    else:
+        obs_sub = observations_list
+        dist_sub = distances_list
+        rate_sub = kmer_rates_list
+
+    def eval_ll(ln, lt, pet):
+        ll = 0.0
+        for obs, distances, kmer_rates in zip(obs_sub, dist_sub, rate_sub):
+            if len(obs) == 0:
+                continue
+            log_trans_seq = make_distance_log_transition_matrices_3state(distances, ln, lt, pet)
+            log_emit_seq = make_kmer_log_emission_seq_3state(
+                kmer_rates, open_enrichment, p_meth_nuc, p_meth_tf)
+            log_alpha = forward(log_trans_seq, log_emit_seq, log_init, obs)
+            ll += log_likelihood(log_alpha)
+        return ll
+
+    # Grid search lam_nuc (nucleosome dwell: 30-500bp)
+    best_lam_nuc = lam_nuc
+    best_ll = eval_ll(lam_nuc, lam_tf, p_enter_tf)
+    for factor in [0.8, 0.9, 0.95, 1.05, 1.1, 1.2]:
+        cand = lam_nuc * factor
+        if cand < 30.0 or cand > 500.0:
+            continue
+        ll = eval_ll(cand, lam_tf, p_enter_tf)
+        if ll > best_ll:
+            best_ll = ll
+            best_lam_nuc = cand
+    lam_nuc = best_lam_nuc
+
+    # Grid search lam_tf (TF footprint dwell: 3-40bp, must be < lam_nuc)
+    # Fine grid over absolute values in the TF footprint range
+    best_lam_tf = lam_tf
+    best_ll = eval_ll(lam_nuc, lam_tf, p_enter_tf)
+    tf_candidates = [3, 5, 7, 10, 12, 15, 18, 20, 25, 30, 35, 40]
+    for cand in tf_candidates:
+        if cand >= lam_nuc:
+            continue
+        ll = eval_ll(lam_nuc, cand, p_enter_tf)
+        if ll > best_ll:
+            best_ll = ll
+            best_lam_tf = cand
+    lam_tf = best_lam_tf
+
+    # Grid search p_enter_tf (fine grid, low values expected)
+    best_pet = p_enter_tf
+    best_ll = eval_ll(lam_nuc, lam_tf, p_enter_tf)
+    for cand in [0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2]:
+        ll = eval_ll(lam_nuc, lam_tf, cand)
+        if ll > best_ll:
+            best_ll = ll
+            best_pet = cand
+    p_enter_tf = best_pet
+
+    return lam_nuc, lam_tf, p_enter_tf
+
+
 def _estimate_lambda(observations_list, distances_list, log_emit, log_init, lam_current, current_ll, max_fibers=100):
     """Estimate lambda by evaluating candidates on a subsample of fibers."""
     from .transitions import make_distance_log_transition_matrices

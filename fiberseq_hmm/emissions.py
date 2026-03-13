@@ -5,9 +5,13 @@ Supports both 1-mer (global) and k-mer (per-position) emission models.
 
 import numpy as np
 
-# State indices
+# State indices (2-state)
 OPEN = 0
 PROTECTED = 1
+
+# State indices (3-state)
+NUCLEOSOME = 1  # alias for PROTECTED
+TF_BOUND = 2
 
 # Observation indices
 UNMETHYLATED = 0
@@ -123,5 +127,44 @@ def make_kmer_log_emission_seq(kmer_expected_rates: np.ndarray,
     log_emit_seq[:, OPEN, UNMETHYLATED] = np.log(1.0 - p_meth_open)
     log_emit_seq[:, PROTECTED, METHYLATED] = np.log(p_meth_prot)
     log_emit_seq[:, PROTECTED, UNMETHYLATED] = np.log(1.0 - p_meth_prot)
+
+    return log_emit_seq
+
+
+def make_kmer_log_emission_seq_3state(kmer_expected_rates: np.ndarray,
+                                       open_enrichment: float = 5.0,
+                                       p_meth_nuc: float = 0.02,
+                                       p_meth_tf: float = 0.02) -> np.ndarray:
+    """Build per-position log-emission matrices for 3-state model.
+
+    States: OPEN (0), NUCLEOSOME (1), TF_BOUND (2)
+
+    Model:
+        P(meth | OPEN, pos) = min(kmer_rate[pos] * open_enrichment, 0.99)
+        P(meth | NUCLEOSOME, pos) = p_meth_nuc  (constant)
+        P(meth | TF_BOUND, pos) = p_meth_tf     (constant)
+
+    Args:
+        kmer_expected_rates: (T,) array of per-position baseline k-mer rates
+        open_enrichment: multiplicative factor for open state
+        p_meth_nuc: P(meth|NUCLEOSOME), constant across positions
+        p_meth_tf: P(meth|TF_BOUND), constant across positions
+
+    Returns:
+        log_emit_seq: (T, 3, 2) array of per-position log-emission matrices
+    """
+    T = len(kmer_expected_rates)
+    log_emit_seq = np.empty((T, 3, 2))
+
+    p_meth_open = np.clip(kmer_expected_rates * open_enrichment, 1e-6, 1.0 - 1e-6)
+    p_nuc = np.clip(p_meth_nuc, 1e-6, 1.0 - 1e-6)
+    p_tf = np.clip(p_meth_tf, 1e-6, 1.0 - 1e-6)
+
+    log_emit_seq[:, OPEN, METHYLATED] = np.log(p_meth_open)
+    log_emit_seq[:, OPEN, UNMETHYLATED] = np.log(1.0 - p_meth_open)
+    log_emit_seq[:, NUCLEOSOME, METHYLATED] = np.log(p_nuc)
+    log_emit_seq[:, NUCLEOSOME, UNMETHYLATED] = np.log(1.0 - p_nuc)
+    log_emit_seq[:, TF_BOUND, METHYLATED] = np.log(p_tf)
+    log_emit_seq[:, TF_BOUND, UNMETHYLATED] = np.log(1.0 - p_tf)
 
     return log_emit_seq
