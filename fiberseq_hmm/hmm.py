@@ -615,12 +615,17 @@ def baum_welch_kmer_4state(
     p_meth_tf: float = 0.02,
     max_iter: int = 100,
     tol: float = 1e-4,
+    e_step_max_fibers: int = 0,
 ) -> dict:
     """Baum-Welch for 4-state HMM: OPEN / NUCLEOSOME / LINKER / TF_BOUND.
 
     lam_nuc is FIXED (nucleosome length is well-characterized biology).
     Learns: lam_linker, lam_open, lam_tf, p_nuc_to_linker, p_open_to_tf,
             open_enrichment, p_meth_nuc, p_meth_tf.
+
+    Args:
+        e_step_max_fibers: if > 0, subsample this many fibers for E-step.
+            Speeds up training with large datasets. 0 = use all fibers.
 
     Returns:
         dict with learned params and ll_history
@@ -630,8 +635,21 @@ def baum_welch_kmer_4state(
 
     n_states = 4
     ll_history = []
+    n_fibers = len(observations_list)
 
     for iteration in range(max_iter):
+        # Subsample fibers for E-step if requested
+        if e_step_max_fibers > 0 and n_fibers > e_step_max_fibers:
+            rng = np.random.default_rng(42 + iteration)
+            idx = rng.choice(n_fibers, e_step_max_fibers, replace=False)
+            obs_iter = [observations_list[i] for i in idx]
+            dist_iter = [distances_list[i] for i in idx]
+            rate_iter = [kmer_rates_list[i] for i in idx]
+        else:
+            obs_iter = observations_list
+            dist_iter = distances_list
+            rate_iter = kmer_rates_list
+
         # Sufficient statistics for emissions
         weighted_meth_open = 0.0
         weighted_rate_open = 0.0
@@ -647,7 +665,7 @@ def baum_welch_kmer_4state(
         init_acc = np.full(n_states, -np.inf)
         total_ll = 0.0
 
-        for obs, distances, kmer_rates in zip(observations_list, distances_list, kmer_rates_list):
+        for obs, distances, kmer_rates in zip(obs_iter, dist_iter, rate_iter):
             T = len(obs)
             if T == 0:
                 continue
