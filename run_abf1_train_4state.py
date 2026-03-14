@@ -36,12 +36,13 @@ from fiberseq_hmm.strand import (
 
 # ── Config ──────────────────────────────────────────────────────────────────
 
-FASTA = 'data/yeast_UCSC-sacCer3_SGD-R64.fasta'
-KMER_MODEL = '../haber-fiberseq/kmer_methylation_model.tsv'
-ABF1_BED = 'data/15254_YEP/15254_chexmix_filtered_peaks.bed'
+BASE = '/cwork/dmm29/fiberseq_hmm'
+FASTA = f"{BASE}/data/yeast_UCSC-sacCer3_SGD-R64.fasta"
+KMER_MODEL = f"{BASE}/data/kmer_methylation_model.tsv"
+ABF1_BED = f"{BASE}/data/15254_YEP/15254_chexmix_filtered_peaks.bed"
 PARQUET_DIRS = [
-    '../fiber/methylation_files/chrIII_mata',
-    '../fiber/methylation_files/chrIII_matalpha',
+    f"{BASE}/data/chrIII_mata",
+    f"{BASE}/data/chrIII_matalpha",
 ]
 FLANK = 200          # bp flanking motif center
 MIN_SCORE = 1000     # ChExMix score; 1000 = high-confidence Abf1 sites
