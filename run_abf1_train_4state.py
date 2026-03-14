@@ -44,7 +44,7 @@ PARQUET_DIRS = [
     f"{BASE}/data/chrIII_mata",
     f"{BASE}/data/chrIII_matalpha",
 ]
-FLANK = 200          # bp flanking motif center
+FLANK = 600          # bp flanking motif center
 MIN_SCORE = 1000     # ChExMix score; 1000 = high-confidence Abf1 sites
 MIN_QUAL = 0.4       # minimum m6A call quality
 MIN_OBSERVABLE = 10  # minimum observable positions per fiber
