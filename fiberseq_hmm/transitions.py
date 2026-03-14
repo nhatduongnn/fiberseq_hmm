@@ -120,3 +120,89 @@ def make_log_initial_probs_3state(
     probs = np.array([p_open, p_nuc, p_tf])
     probs = probs / probs.sum()  # normalize
     return np.log(probs)
+
+
+def make_distance_log_transition_matrices_4state(
+    distances: np.ndarray,
+    lam_nuc: float = 73.0,
+    lam_linker: float = 20.0,
+    lam_open: float = 80.0,
+    lam_tf: float = 12.0,
+    p_nuc_to_linker: float = 0.7,
+    p_open_to_tf: float = 0.05,
+) -> np.ndarray:
+    """Build per-step 4x4 log-transition matrices.
+
+    States: OPEN (0), NUCLEOSOME (1), LINKER (2), TF_BOUND (3)
+
+    Topology:
+        NUC ↔ LINKER ↔ NUC      (nucleosome arrays with short linkers)
+        NUC ↔ OPEN               (nuc/accessible boundary)
+        OPEN ↔ TF_BOUND ↔ OPEN  (TF footprints in accessible regions)
+
+    Args:
+        distances: (T-1,) inter-position distances in bp
+        lam_nuc: nucleosome dwell length scale (FIXED, ~73bp = half of 147bp)
+        lam_linker: linker dwell length scale (~20bp, short)
+        lam_open: open chromatin dwell length scale (~80bp)
+        lam_tf: TF footprint dwell length scale (~12bp, short)
+        p_nuc_to_linker: when leaving NUC, probability of entering LINKER vs OPEN
+        p_open_to_tf: when leaving OPEN, probability of entering TF_BOUND vs NUC
+
+    Returns:
+        log_trans_seq: (T-1, 4, 4) log-transition matrices
+    """
+    distances = np.asarray(distances, dtype=np.float64)
+    EPS = 1e-10
+
+    p_stay_nuc = np.clip(np.exp(-distances / lam_nuc), EPS, 1.0 - EPS)
+    p_stay_linker = np.clip(np.exp(-distances / lam_linker), EPS, 1.0 - EPS)
+    p_stay_open = np.clip(np.exp(-distances / lam_open), EPS, 1.0 - EPS)
+    p_stay_tf = np.clip(np.exp(-distances / lam_tf), EPS, 1.0 - EPS)
+
+    p_leave_nuc = 1.0 - p_stay_nuc
+    p_leave_linker = 1.0 - p_stay_linker
+    p_leave_open = 1.0 - p_stay_open
+    p_leave_tf = 1.0 - p_stay_tf
+
+    T_minus_1 = len(distances)
+    trans = np.empty((T_minus_1, 4, 4))
+
+    # From OPEN (0): stay, or leave to NUC or TF_BOUND
+    trans[:, 0, 0] = p_stay_open                            # OPEN -> OPEN
+    trans[:, 0, 1] = p_leave_open * (1.0 - p_open_to_tf)   # OPEN -> NUC
+    trans[:, 0, 2] = EPS                                     # OPEN -> LINKER (forbidden)
+    trans[:, 0, 3] = p_leave_open * p_open_to_tf            # OPEN -> TF_BOUND
+
+    # From NUCLEOSOME (1): stay, or leave to LINKER or OPEN
+    trans[:, 1, 0] = p_leave_nuc * (1.0 - p_nuc_to_linker)  # NUC -> OPEN
+    trans[:, 1, 1] = p_stay_nuc                               # NUC -> NUC
+    trans[:, 1, 2] = p_leave_nuc * p_nuc_to_linker           # NUC -> LINKER
+    trans[:, 1, 3] = EPS                                       # NUC -> TF_BOUND (forbidden)
+
+    # From LINKER (2): stay, or leave to NUC only
+    trans[:, 2, 0] = EPS                                      # LINKER -> OPEN (forbidden)
+    trans[:, 2, 1] = p_leave_linker                           # LINKER -> NUC
+    trans[:, 2, 2] = p_stay_linker                            # LINKER -> LINKER
+    trans[:, 2, 3] = EPS                                      # LINKER -> TF_BOUND (forbidden)
+
+    # From TF_BOUND (3): stay, or leave to OPEN only
+    trans[:, 3, 0] = p_leave_tf                               # TF_BOUND -> OPEN
+    trans[:, 3, 1] = EPS                                      # TF_BOUND -> NUC (forbidden)
+    trans[:, 3, 2] = EPS                                      # TF_BOUND -> LINKER (forbidden)
+    trans[:, 3, 3] = p_stay_tf                                # TF_BOUND -> TF_BOUND
+
+    # Renormalize rows
+    row_sums = trans.sum(axis=2, keepdims=True)
+    trans = trans / row_sums
+
+    return np.log(trans)
+
+
+def make_log_initial_probs_4state(
+    p_open: float = 0.3, p_nuc: float = 0.5, p_linker: float = 0.15, p_tf: float = 0.05
+) -> np.ndarray:
+    """Log initial state probabilities for 4-state model."""
+    probs = np.array([p_open, p_nuc, p_linker, p_tf])
+    probs = probs / probs.sum()
+    return np.log(probs)

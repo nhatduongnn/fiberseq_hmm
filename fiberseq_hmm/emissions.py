@@ -13,6 +13,11 @@ PROTECTED = 1
 NUCLEOSOME = 1  # alias for PROTECTED
 TF_BOUND = 2
 
+# State indices (4-state)
+# OPEN = 0, NUCLEOSOME = 1 (same as above)
+LINKER = 2
+TF_BOUND_4 = 3  # TF_BOUND index in 4-state model
+
 # Observation indices
 UNMETHYLATED = 0
 METHYLATED = 1
@@ -166,5 +171,48 @@ def make_kmer_log_emission_seq_3state(kmer_expected_rates: np.ndarray,
     log_emit_seq[:, NUCLEOSOME, UNMETHYLATED] = np.log(1.0 - p_nuc)
     log_emit_seq[:, TF_BOUND, METHYLATED] = np.log(p_tf)
     log_emit_seq[:, TF_BOUND, UNMETHYLATED] = np.log(1.0 - p_tf)
+
+    return log_emit_seq
+
+
+def make_kmer_log_emission_seq_4state(kmer_expected_rates: np.ndarray,
+                                       open_enrichment: float = 5.0,
+                                       p_meth_nuc: float = 0.02,
+                                       p_meth_tf: float = 0.02) -> np.ndarray:
+    """Build per-position log-emission matrices for 4-state model.
+
+    States: OPEN (0), NUCLEOSOME (1), LINKER (2), TF_BOUND (3)
+
+    Emissions:
+        OPEN:      high meth (kmer_rate * enrichment) -- accessible chromatin
+        NUCLEOSOME: low meth (p_meth_nuc) -- histone-wrapped
+        LINKER:    high meth (kmer_rate * enrichment) -- accessible, between nucs
+        TF_BOUND:  low meth (p_meth_tf) -- blocked by TF
+
+    LINKER shares OPEN's emission (both accessible to methyltransferase).
+    Separation comes from topology: LINKER only sits between nucleosomes.
+
+    Returns:
+        log_emit_seq: (T, 4, 2) array of per-position log-emission matrices
+    """
+    T = len(kmer_expected_rates)
+    log_emit_seq = np.empty((T, 4, 2))
+
+    p_meth_open = np.clip(kmer_expected_rates * open_enrichment, 1e-6, 1.0 - 1e-6)
+    p_nuc = np.clip(p_meth_nuc, 1e-6, 1.0 - 1e-6)
+    p_tf = np.clip(p_meth_tf, 1e-6, 1.0 - 1e-6)
+
+    # OPEN: high methylation
+    log_emit_seq[:, 0, METHYLATED] = np.log(p_meth_open)
+    log_emit_seq[:, 0, UNMETHYLATED] = np.log(1.0 - p_meth_open)
+    # NUCLEOSOME: low methylation
+    log_emit_seq[:, 1, METHYLATED] = np.log(p_nuc)
+    log_emit_seq[:, 1, UNMETHYLATED] = np.log(1.0 - p_nuc)
+    # LINKER: high methylation (same as OPEN -- accessible DNA)
+    log_emit_seq[:, 2, METHYLATED] = np.log(p_meth_open)
+    log_emit_seq[:, 2, UNMETHYLATED] = np.log(1.0 - p_meth_open)
+    # TF_BOUND: low methylation
+    log_emit_seq[:, 3, METHYLATED] = np.log(p_tf)
+    log_emit_seq[:, 3, UNMETHYLATED] = np.log(1.0 - p_tf)
 
     return log_emit_seq
