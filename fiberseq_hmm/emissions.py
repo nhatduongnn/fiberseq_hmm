@@ -178,39 +178,47 @@ def make_kmer_log_emission_seq_3state(kmer_expected_rates: np.ndarray,
 def make_kmer_log_emission_seq_4state(kmer_expected_rates: np.ndarray,
                                        open_enrichment: float = 5.0,
                                        p_meth_nuc: float = 0.02,
-                                       p_meth_tf: float = 0.02) -> np.ndarray:
+                                       p_meth_tf: float = 0.02,
+                                       linker_enrichment: float = None) -> np.ndarray:
     """Build per-position log-emission matrices for 4-state model.
 
     States: OPEN (0), NUCLEOSOME (1), LINKER (2), TF_BOUND (3)
 
     Emissions:
-        OPEN:      high meth (kmer_rate * enrichment) -- accessible chromatin
+        OPEN:      highest meth (kmer_rate * open_enrichment) -- NDR, fully exposed
         NUCLEOSOME: low meth (p_meth_nuc) -- histone-wrapped
-        LINKER:    high meth (kmer_rate * enrichment) -- accessible, between nucs
+        LINKER:    moderate meth (kmer_rate * linker_enrichment) -- between nucs,
+                   partially occluded by linker histones / adjacent nucleosomes
         TF_BOUND:  low meth (p_meth_tf) -- blocked by TF
 
-    LINKER shares OPEN's emission (both accessible to methyltransferase).
-    Separation comes from topology: LINKER only sits between nucleosomes.
+    Args:
+        linker_enrichment: if None, defaults to open_enrichment (backward compat).
+            Set lower than open_enrichment to reflect that linker DNA is less
+            accessible than NDR open chromatin.
 
     Returns:
         log_emit_seq: (T, 4, 2) array of per-position log-emission matrices
     """
+    if linker_enrichment is None:
+        linker_enrichment = open_enrichment
+
     T = len(kmer_expected_rates)
     log_emit_seq = np.empty((T, 4, 2))
 
     p_meth_open = np.clip(kmer_expected_rates * open_enrichment, 1e-6, 1.0 - 1e-6)
+    p_meth_linker = np.clip(kmer_expected_rates * linker_enrichment, 1e-6, 1.0 - 1e-6)
     p_nuc = np.clip(p_meth_nuc, 1e-6, 1.0 - 1e-6)
     p_tf = np.clip(p_meth_tf, 1e-6, 1.0 - 1e-6)
 
-    # OPEN: high methylation
+    # OPEN: highest methylation (NDR)
     log_emit_seq[:, 0, METHYLATED] = np.log(p_meth_open)
     log_emit_seq[:, 0, UNMETHYLATED] = np.log(1.0 - p_meth_open)
     # NUCLEOSOME: low methylation
     log_emit_seq[:, 1, METHYLATED] = np.log(p_nuc)
     log_emit_seq[:, 1, UNMETHYLATED] = np.log(1.0 - p_nuc)
-    # LINKER: high methylation (same as OPEN -- accessible DNA)
-    log_emit_seq[:, 2, METHYLATED] = np.log(p_meth_open)
-    log_emit_seq[:, 2, UNMETHYLATED] = np.log(1.0 - p_meth_open)
+    # LINKER: moderate methylation (less than OPEN)
+    log_emit_seq[:, 2, METHYLATED] = np.log(p_meth_linker)
+    log_emit_seq[:, 2, UNMETHYLATED] = np.log(1.0 - p_meth_linker)
     # TF_BOUND: low methylation
     log_emit_seq[:, 3, METHYLATED] = np.log(p_tf)
     log_emit_seq[:, 3, UNMETHYLATED] = np.log(1.0 - p_tf)

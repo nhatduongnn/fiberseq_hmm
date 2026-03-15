@@ -604,26 +604,30 @@ def baum_welch_kmer_4state(
     distances_list: list[np.ndarray],
     kmer_rates_list: list[np.ndarray],
     log_init: np.ndarray,
-    lam_nuc: float = 73.0,
-    lam_linker: float = 20.0,
-    lam_open: float = 80.0,
-    lam_tf: float = 12.0,
+    lam_nuc: float = 147.0,
+    lam_linker: float = 15.0,
+    lam_open: float = 100.0,
+    lam_tf: float = 20.0,
     p_nuc_to_linker: float = 0.7,
     p_open_to_tf: float = 0.05,
     open_enrichment: float = 5.0,
+    linker_enrichment: float = 3.0,
     p_meth_nuc: float = 0.02,
     p_meth_tf: float = 0.02,
     max_iter: int = 100,
     tol: float = 1e-4,
     e_step_max_fibers: int = 0,
+    fix_lambdas: bool = False,
 ) -> dict:
     """Baum-Welch for 4-state HMM: OPEN / NUCLEOSOME / LINKER / TF_BOUND.
 
-    lam_nuc is FIXED (nucleosome length is well-characterized biology).
-    Learns: lam_linker, lam_open, lam_tf, p_nuc_to_linker, p_open_to_tf,
-            open_enrichment, p_meth_nuc, p_meth_tf.
+    All lambdas can be FIXED (set fix_lambdas=True) when segment lengths are
+    known from biology. Learns: open_enrichment, linker_enrichment,
+    p_nuc_to_linker, p_open_to_tf, p_meth_nuc, p_meth_tf.
 
     Args:
+        linker_enrichment: enrichment factor for LINKER state (lower than OPEN).
+        fix_lambdas: if True, all lambdas are fixed and only mixing probs are searched.
         e_step_max_fibers: if > 0, subsample this many fibers for E-step.
             Speeds up training with large datasets. 0 = use all fibers.
 
@@ -674,7 +678,8 @@ def baum_welch_kmer_4state(
                 distances, lam_nuc, lam_linker, lam_open, lam_tf,
                 p_nuc_to_linker, p_open_to_tf)
             log_emit_seq = make_kmer_log_emission_seq_4state(
-                kmer_rates, open_enrichment, p_meth_nuc, p_meth_tf)
+                kmer_rates, open_enrichment, p_meth_nuc, p_meth_tf,
+                linker_enrichment=linker_enrichment)
             log_alpha = forward(log_trans_seq, log_emit_seq, log_init, obs)
             log_beta = backward(log_trans_seq, log_emit_seq, obs)
             ll = log_likelihood(log_alpha)
@@ -704,18 +709,21 @@ def baum_welch_kmer_4state(
 
         ll_history.append(total_ll)
         print(f"  Iter {iteration+1}: LL={total_ll:.1f}, "
-              f"lam_open={lam_open:.1f}, lam_link={lam_linker:.1f}, lam_tf={lam_tf:.1f}, "
+              f"lam_o={lam_open:.1f}, lam_l={lam_linker:.1f}, lam_tf={lam_tf:.1f}, "
               f"p_n2l={p_nuc_to_linker:.3f}, p_o2tf={p_open_to_tf:.4f}, "
-              f"enrich={open_enrichment:.2f}, p_nuc={p_meth_nuc:.4f}, p_tf={p_meth_tf:.4f}")
+              f"e_open={open_enrichment:.2f}, e_link={linker_enrichment:.2f}, "
+              f"p_nuc={p_meth_nuc:.4f}, p_tf={p_meth_tf:.4f}")
 
         if len(ll_history) >= 2 and abs(ll_history[-1] - ll_history[-2]) < tol:
             break
 
-        # M-step: open_enrichment (from OPEN + LINKER, both accessible)
-        total_meth_accessible = weighted_meth_open + weighted_meth_linker
-        total_rate_accessible = weighted_rate_open + weighted_rate_linker
-        if total_rate_accessible > 0:
-            open_enrichment = np.clip(total_meth_accessible / total_rate_accessible, 1.0, 50.0)
+        # M-step: open_enrichment (from OPEN only — highest methylation)
+        if weighted_rate_open > 0:
+            open_enrichment = np.clip(weighted_meth_open / weighted_rate_open, 1.0, 50.0)
+
+        # M-step: linker_enrichment (from LINKER only — moderate methylation)
+        if weighted_rate_linker > 0:
+            linker_enrichment = np.clip(weighted_meth_linker / weighted_rate_linker, 0.5, open_enrichment)
 
         # M-step: p_meth_nuc
         if total_gamma_nuc > 0:
@@ -725,13 +733,23 @@ def baum_welch_kmer_4state(
         if total_gamma_tf > 0:
             p_meth_tf = np.clip(weighted_meth_tf / total_gamma_tf, 1e-6, 0.5)
 
-        # M-step: transition parameters via grid search (lam_nuc is FIXED)
-        lam_linker, lam_open, lam_tf, p_nuc_to_linker, p_open_to_tf = \
-            _estimate_params_4state(
-                observations_list, distances_list, kmer_rates_list,
-                log_init, lam_nuc, lam_linker, lam_open, lam_tf,
-                p_nuc_to_linker, p_open_to_tf,
-                open_enrichment, p_meth_nuc, p_meth_tf)
+        # M-step: transition parameters via grid search
+        if fix_lambdas:
+            # Only search mixing probabilities
+            p_nuc_to_linker, p_open_to_tf = \
+                _estimate_mixing_probs_4state(
+                    observations_list, distances_list, kmer_rates_list,
+                    log_init, lam_nuc, lam_linker, lam_open, lam_tf,
+                    p_nuc_to_linker, p_open_to_tf,
+                    open_enrichment, linker_enrichment, p_meth_nuc, p_meth_tf)
+        else:
+            lam_linker, lam_open, lam_tf, p_nuc_to_linker, p_open_to_tf = \
+                _estimate_params_4state(
+                    observations_list, distances_list, kmer_rates_list,
+                    log_init, lam_nuc, lam_linker, lam_open, lam_tf,
+                    p_nuc_to_linker, p_open_to_tf,
+                    open_enrichment, p_meth_nuc, p_meth_tf,
+                    linker_enrichment=linker_enrichment)
 
         # M-step: initial probs
         log_init = init_acc - logsumexp(init_acc)
@@ -744,6 +762,7 @@ def baum_welch_kmer_4state(
         'p_nuc_to_linker': p_nuc_to_linker,
         'p_open_to_tf': p_open_to_tf,
         'open_enrichment': open_enrichment,
+        'linker_enrichment': linker_enrichment,
         'p_meth_nuc': p_meth_nuc,
         'p_meth_tf': p_meth_tf,
         'log_init': log_init,
@@ -751,14 +770,75 @@ def baum_welch_kmer_4state(
     }
 
 
+def _estimate_mixing_probs_4state(observations_list, distances_list, kmer_rates_list,
+                                    log_init, lam_nuc, lam_linker, lam_open, lam_tf,
+                                    p_nuc_to_linker, p_open_to_tf,
+                                    open_enrichment, linker_enrichment, p_meth_nuc, p_meth_tf,
+                                    max_fibers=100):
+    """Estimate only p_nuc_to_linker and p_open_to_tf (all lambdas fixed)."""
+    from .transitions import make_distance_log_transition_matrices_4state
+    from .emissions import make_kmer_log_emission_seq_4state
+
+    n = len(observations_list)
+    if n > max_fibers:
+        rng = np.random.default_rng(42)
+        idx = rng.choice(n, max_fibers, replace=False)
+        obs_sub = [observations_list[i] for i in idx]
+        dist_sub = [distances_list[i] for i in idx]
+        rate_sub = [kmer_rates_list[i] for i in idx]
+    else:
+        obs_sub = observations_list
+        dist_sub = distances_list
+        rate_sub = kmer_rates_list
+
+    def eval_ll(p_n2l, p_o2tf):
+        ll = 0.0
+        for obs, distances, kmer_rates in zip(obs_sub, dist_sub, rate_sub):
+            if len(obs) == 0:
+                continue
+            log_trans = make_distance_log_transition_matrices_4state(
+                distances, lam_nuc, lam_linker, lam_open, lam_tf, p_n2l, p_o2tf)
+            log_emit = make_kmer_log_emission_seq_4state(
+                kmer_rates, open_enrichment, p_meth_nuc, p_meth_tf,
+                linker_enrichment=linker_enrichment)
+            log_alpha = forward(log_trans, log_emit, log_init, obs)
+            ll += log_likelihood(log_alpha)
+        return ll
+
+    best_ll = eval_ll(p_nuc_to_linker, p_open_to_tf)
+
+    # Grid search p_nuc_to_linker
+    best_p_n2l = p_nuc_to_linker
+    for cand in [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]:
+        ll = eval_ll(cand, p_open_to_tf)
+        if ll > best_ll:
+            best_ll = ll
+            best_p_n2l = cand
+    p_nuc_to_linker = best_p_n2l
+
+    # Grid search p_open_to_tf
+    best_p_o2tf = p_open_to_tf
+    for cand in [0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2]:
+        ll = eval_ll(p_nuc_to_linker, cand)
+        if ll > best_ll:
+            best_ll = ll
+            best_p_o2tf = cand
+    p_open_to_tf = best_p_o2tf
+
+    return p_nuc_to_linker, p_open_to_tf
+
+
 def _estimate_params_4state(observations_list, distances_list, kmer_rates_list,
                              log_init, lam_nuc, lam_linker, lam_open, lam_tf,
                              p_nuc_to_linker, p_open_to_tf,
                              open_enrichment, p_meth_nuc, p_meth_tf,
-                             max_fibers=100):
+                             max_fibers=100, linker_enrichment=None):
     """Estimate transition params for 4-state model. lam_nuc is FIXED."""
     from .transitions import make_distance_log_transition_matrices_4state
     from .emissions import make_kmer_log_emission_seq_4state
+
+    if linker_enrichment is None:
+        linker_enrichment = open_enrichment
 
     n = len(observations_list)
     if n > max_fibers:
@@ -780,7 +860,8 @@ def _estimate_params_4state(observations_list, distances_list, kmer_rates_list,
             log_trans = make_distance_log_transition_matrices_4state(
                 distances, lam_nuc, l_link, l_open, l_tf, p_n2l, p_o2tf)
             log_emit = make_kmer_log_emission_seq_4state(
-                kmer_rates, open_enrichment, p_meth_nuc, p_meth_tf)
+                kmer_rates, open_enrichment, p_meth_nuc, p_meth_tf,
+                linker_enrichment=linker_enrichment)
             log_alpha = forward(log_trans, log_emit, log_init, obs)
             ll += log_likelihood(log_alpha)
         return ll
