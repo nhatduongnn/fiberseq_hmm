@@ -19,6 +19,20 @@ def build_observation_vector(observable_positions: np.ndarray, methylated_positi
     return np.array([1 if pos in methylated_positions else 0 for pos in observable_positions], dtype=np.int8)
 
 
+def build_soft_observation_vector(observable_positions: np.ndarray, meth_qual: dict) -> np.ndarray:
+    """Build soft observation vector using quality scores.
+
+    Args:
+        observable_positions: array of genomic positions
+        meth_qual: dict mapping position -> quality score (0.0-1.0)
+            Positions not in dict are treated as unmethylated (0.0).
+
+    Returns:
+        float64 array of quality scores (0.0 for unmethylated, qual for methylated)
+    """
+    return np.array([meth_qual.get(pos, 0.0) for pos in observable_positions], dtype=np.float64)
+
+
 def get_inter_observation_distances(observable_positions: np.ndarray) -> np.ndarray:
     """Return array of distances between consecutive observable positions."""
     if len(observable_positions) < 2:

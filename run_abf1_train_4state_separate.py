@@ -38,7 +38,7 @@ from fiberseq_hmm.transitions import (
 )
 from fiberseq_hmm.strand import (
     get_observable_positions, build_observation_vector,
-    get_inter_observation_distances,
+    build_soft_observation_vector, get_inter_observation_distances,
 )
 
 # ── Config ──────────────────────────────────────────────────────────────────
@@ -93,8 +93,13 @@ def load_abf1_sites(bed_path, min_score=0.0):
     return sites
 
 
-def load_fibers_single_pass(parquet_paths, sites, ref_seqs, kmer_rates_dict):
-    """Load fibers for all sites in a single pass per parquet file."""
+def load_fibers_single_pass(parquet_paths, sites, ref_seqs, kmer_rates_dict,
+                            store_qual=False):
+    """Load fibers for all sites in a single pass per parquet file.
+
+    Args:
+        store_qual: if True, store {pos: qual} dict instead of {pos} set.
+    """
     site_regions = defaultdict(list)
     for i, site in enumerate(sites):
         start = site['center'] - FLANK
@@ -152,7 +157,7 @@ def load_fibers_single_pass(parquet_paths, sites, ref_seqs, kmer_rates_dict):
                                 'start': int(row['alignment_start']),
                                 'end': int(row['alignment_end']),
                                 'strand': row['ref_mod_strand'],
-                                'meth_positions': set(),
+                                'meth_positions': {} if store_qual else set(),
                                 'site_idx': site_idx,
                             }
 
@@ -164,10 +169,18 @@ def load_fibers_single_pass(parquet_paths, sites, ref_seqs, kmer_rates_dict):
                     (chrom_df['read_id'].isin(read_ids_needed)) &
                     (chrom_df['mod_qual'] >= MIN_QUAL)
                 ]
-                for read_id, pos in zip(meth_df['read_id'], meth_df['ref_position']):
-                    for key in fibers_raw:
-                        if key[0] == read_id and fibers_raw[key]['chrom'] == chrom:
-                            fibers_raw[key]['meth_positions'].add(int(pos))
+                if store_qual:
+                    for read_id, pos, qual in zip(meth_df['read_id'],
+                                                   meth_df['ref_position'],
+                                                   meth_df['mod_qual']):
+                        for key in fibers_raw:
+                            if key[0] == read_id and fibers_raw[key]['chrom'] == chrom:
+                                fibers_raw[key]['meth_positions'][int(pos)] = float(qual)
+                else:
+                    for read_id, pos in zip(meth_df['read_id'], meth_df['ref_position']):
+                        for key in fibers_raw:
+                            if key[0] == read_id and fibers_raw[key]['chrom'] == chrom:
+                                fibers_raw[key]['meth_positions'].add(int(pos))
 
             del df
 
@@ -199,7 +212,10 @@ def load_fibers_single_pass(parquet_paths, sites, ref_seqs, kmer_rates_dict):
         if len(positions) < MIN_OBSERVABLE:
             continue
 
-        observations = build_observation_vector(positions, fiber['meth_positions'])
+        if store_qual:
+            observations = build_soft_observation_vector(positions, fiber['meth_positions'])
+        else:
+            observations = build_observation_vector(positions, fiber['meth_positions'])
         kr = get_position_kmer_rates(ref, positions, strand, kmer_rates_dict)
 
         result.append(({
@@ -222,6 +238,8 @@ def main():
                         choices=['ratio06', 'ratio08', 'fixed', 'topo',
                                  'qc_all', 'qc_p10p90', 'qc_p25p75'],
                         help='Constraint variant for linker_enrichment')
+    parser.add_argument('--soft-qual', action='store_true',
+                        help='Use quality scores as soft observations instead of binary 0/1')
     args = parser.parse_args()
 
     # All new qc_ variants use topo + ratio06 + spanning + m6A rate filter
@@ -262,11 +280,16 @@ def main():
         tag = 'fixed'
         m6a_rate_range = None
 
+    use_soft = args.soft_qual
+    if use_soft:
+        tag = tag + '_soft'
+
     OUTPUT_PKL = f'hmm_4state_abf1_{tag}.pkl'
     OUTPUT_COMPOSITE = f'abf1_4state_{tag}_composite.png'
 
     print(f"=== Variant: {tag} ===")
     print(f"  max_linker_ratio={max_linker_ratio}, fix_linker={fix_linker}")
+    print(f"  soft_qual={use_soft}")
     print("Loading reference genome...")
     ref_seqs = load_reference_sequences(FASTA)
     print(f"  {len(ref_seqs)} chromosomes")
@@ -284,7 +307,8 @@ def main():
     print(f"Loaded {len(sites)} Abf1 sites (score >= {MIN_SCORE})")
 
     print("\nLoading fibers (single-pass)...")
-    all_fiber_data = load_fibers_single_pass(parquet_paths, sites, ref_seqs, kmer_rates)
+    all_fiber_data = load_fibers_single_pass(parquet_paths, sites, ref_seqs, kmer_rates,
+                                              store_qual=use_soft)
 
     print(f"\nTotal fibers (raw): {len(all_fiber_data)}")
     if len(all_fiber_data) == 0:
@@ -319,7 +343,10 @@ def main():
         print("No fibers after filtering!")
         sys.exit(1)
 
-    obs_list = [f['observations'].astype(np.int8) for f, _ in all_fiber_data]
+    if use_soft:
+        obs_list = [f['observations'].astype(np.float64) for f, _ in all_fiber_data]
+    else:
+        obs_list = [f['observations'].astype(np.int8) for f, _ in all_fiber_data]
     dist_list = [get_inter_observation_distances(f['positions']) for f, _ in all_fiber_data]
     rate_list = [f['kmer_rates'] for f, _ in all_fiber_data]
 
@@ -370,7 +397,7 @@ def main():
     print("\nViterbi decoding...")
     decoded = []
     for f, site in all_fiber_data:
-        obs = f['observations'].astype(np.int8)
+        obs = f['observations'].astype(np.float64) if use_soft else f['observations'].astype(np.int8)
         distances = get_inter_observation_distances(f['positions'])
         log_trans = make_distance_log_transition_matrices_4state(
             distances, lam_nuc, lam_linker, lam_open, lam_tf,

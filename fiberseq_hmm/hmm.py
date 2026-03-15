@@ -20,13 +20,29 @@ def _build_emit_seq(log_emit, observations):
     Handles:
         2D log_emit (n_states, n_obs): global emissions, index by observation
         3D log_emit (T, n_states, n_obs): per-position emissions, index by observation
+
+    If observations are float (soft quality scores), computes weighted average:
+        log_emit_soft[t, s] = q * log_emit[t, s, 1] + (1-q) * log_emit[t, s, 0]
     """
-    if log_emit.ndim == 2:
-        return log_emit[:, observations].T  # (T, n_states)
+    is_soft = observations.dtype in (np.float32, np.float64)
+
+    if not is_soft:
+        # Binary observations: direct indexing
+        if log_emit.ndim == 2:
+            return log_emit[:, observations].T  # (T, n_states)
+        else:
+            T = len(observations)
+            return log_emit[np.arange(T), :, observations]  # (T, n_states)
     else:
-        # (T, n_states, n_obs) -> pick obs[t] for each t
-        T = len(observations)
-        return log_emit[np.arange(T), :, observations]  # (T, n_states)
+        # Soft observations: weighted combination
+        if log_emit.ndim == 2:
+            # (n_states, 2) -> broadcast
+            q = observations[:, np.newaxis]  # (T, 1)
+            return q * log_emit[np.newaxis, :, 1] + (1 - q) * log_emit[np.newaxis, :, 0]
+        else:
+            # (T, n_states, 2)
+            q = observations[:, np.newaxis]  # (T, 1)
+            return q * log_emit[:, :, 1] + (1 - q) * log_emit[:, :, 0]
 
 
 def forward(log_trans: np.ndarray, log_emit: np.ndarray,
