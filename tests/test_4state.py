@@ -70,12 +70,12 @@ def test_transition_4state_topology():
     log_trans = make_distance_log_transition_matrices_4state(distances)
     probs = np.exp(log_trans)
 
-    # OPEN -> LINKER forbidden
-    assert np.all(probs[:, 0, 2] < 1e-5)
+    # OPEN -> NUC forbidden (must go through LINKER)
+    assert np.all(probs[:, 0, 1] < 1e-5)
+    # NUC -> OPEN forbidden (must go through LINKER)
+    assert np.all(probs[:, 1, 0] < 1e-5)
     # NUC -> TF_BOUND forbidden
     assert np.all(probs[:, 1, 3] < 1e-5)
-    # LINKER -> OPEN forbidden
-    assert np.all(probs[:, 2, 0] < 1e-5)
     # LINKER -> TF_BOUND forbidden
     assert np.all(probs[:, 2, 3] < 1e-5)
     # TF_BOUND -> NUC forbidden
@@ -84,14 +84,14 @@ def test_transition_4state_topology():
     assert np.all(probs[:, 3, 2] < 1e-5)
 
 
-def test_transition_4state_linker_exits_to_nuc():
-    """LINKER should only exit to NUC."""
+def test_transition_4state_linker_exits_to_nuc_or_open():
+    """LINKER exits to NUC or OPEN (bridges both regimes)."""
     distances = np.array([100.0])  # long distance, should leave
     log_trans = make_distance_log_transition_matrices_4state(
         distances, lam_linker=10.0)
     probs = np.exp(log_trans)
-    # LINKER -> NUC should dominate
-    assert probs[0, 2, 1] > 0.99
+    # LINKER -> NUC + LINKER -> OPEN should dominate (no TF_BOUND)
+    assert probs[0, 2, 1] + probs[0, 2, 0] > 0.99
 
 
 def test_transition_4state_tf_exits_to_open():

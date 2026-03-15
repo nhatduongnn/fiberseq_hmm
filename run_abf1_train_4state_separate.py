@@ -217,7 +217,8 @@ def load_fibers_single_pass(parquet_paths, sites, ref_seqs, kmer_rates_dict):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--variant', required=True, choices=['ratio06', 'ratio08', 'fixed'],
+    parser.add_argument('--variant', required=True,
+                        choices=['ratio06', 'ratio08', 'fixed', 'topo'],
                         help='Constraint variant for linker_enrichment')
     args = parser.parse_args()
 
@@ -230,6 +231,11 @@ def main():
         max_linker_ratio = 0.8
         fix_linker = False
         tag = 'ratio08'
+    elif args.variant == 'topo':
+        # New topology (no direct OPEN<->NUC) + ratio06 constraint
+        max_linker_ratio = 0.6
+        fix_linker = False
+        tag = 'topo'
     else:  # fixed
         max_linker_ratio = None
         fix_linker = True
