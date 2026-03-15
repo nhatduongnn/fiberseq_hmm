@@ -206,7 +206,7 @@ def load_fibers_single_pass(parquet_paths, sites, ref_seqs, kmer_rates_dict,
         fiber_start = max(fiber['start'], reg_start)
         fiber_end = min(fiber['end'], reg_end)
 
-        mask = (all_pos >= fiber_start) & (all_pos < fiber_end)
+        mask = (all_pos >= fiber_start) & (all_pos <= fiber_end)
         positions = all_pos[mask]
 
         if len(positions) < MIN_OBSERVABLE:
