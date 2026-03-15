@@ -1,15 +1,20 @@
 #!/usr/bin/env python3 -u
 """Train 4-state HMM with FIXED lambdas and separate OPEN/LINKER emissions.
 
-Key changes from previous runs:
-- All lambdas FIXED to known biology (no grid search over segment lengths)
-- OPEN and LINKER have separate enrichment factors (OPEN > LINKER)
-- Only learns: open_enrichment, linker_enrichment, p_nuc_to_linker, p_open_to_tf,
-               p_meth_nuc, p_meth_tf
+Usage:
+    python run_abf1_train_4state_separate.py --variant ratio06
+    python run_abf1_train_4state_separate.py --variant ratio08
+    python run_abf1_train_4state_separate.py --variant fixed
+
+Variants:
+    ratio06: linker_enrichment <= 0.6 * open_enrichment
+    ratio08: linker_enrichment <= 0.8 * open_enrichment
+    fixed:   linker_enrichment fixed at 3.0, only learn open_enrichment
 """
 
 import sys
 sys.path.insert(0, '.')
+import argparse
 
 import numpy as np
 import pickle
@@ -50,8 +55,6 @@ FLANK = 600          # bp flanking motif center
 MIN_SCORE = 1000     # ChExMix score; 1000 = high-confidence Abf1 sites
 MIN_QUAL = 0.4       # minimum m6A call quality
 MIN_OBSERVABLE = 10  # minimum observable positions per fiber
-OUTPUT_PKL = 'hmm_4state_abf1_separate.pkl'
-OUTPUT_COMPOSITE = 'abf1_4state_separate_composite.png'
 
 # Yeast chromosome name mapping (sacCer3 uses chrI-chrXVI)
 CHROM_MAP = {
@@ -213,6 +216,30 @@ def load_fibers_single_pass(parquet_paths, sites, ref_seqs, kmer_rates_dict):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--variant', required=True, choices=['ratio06', 'ratio08', 'fixed'],
+                        help='Constraint variant for linker_enrichment')
+    args = parser.parse_args()
+
+    # Configure variant
+    if args.variant == 'ratio06':
+        max_linker_ratio = 0.6
+        fix_linker = False
+        tag = 'ratio06'
+    elif args.variant == 'ratio08':
+        max_linker_ratio = 0.8
+        fix_linker = False
+        tag = 'ratio08'
+    else:  # fixed
+        max_linker_ratio = None
+        fix_linker = True
+        tag = 'fixed'
+
+    OUTPUT_PKL = f'hmm_4state_abf1_{tag}.pkl'
+    OUTPUT_COMPOSITE = f'abf1_4state_{tag}_composite.png'
+
+    print(f"=== Variant: {tag} ===")
+    print(f"  max_linker_ratio={max_linker_ratio}, fix_linker={fix_linker}")
     print("Loading reference genome...")
     ref_seqs = load_reference_sequences(FASTA)
     print(f"  {len(ref_seqs)} chromosomes")
@@ -244,9 +271,8 @@ def main():
     log_init = make_log_initial_probs_4state(p_open=0.3, p_nuc=0.5, p_linker=0.15, p_tf=0.05)
 
     # 4-state Baum-Welch: ALL lambdas FIXED, separate OPEN/LINKER enrichment
-    print("\nRunning 4-state Baum-Welch (fixed lambdas, separate enrichments)...")
+    print(f"\nRunning 4-state Baum-Welch (fixed lambdas, variant={tag})...")
     print("  Fixed: lam_nuc=147, lam_open=100, lam_linker=15, lam_tf=20")
-    print("  Learning: open_enrichment, linker_enrichment, p_n2l, p_o2tf, p_nuc, p_tf")
     result = baum_welch_kmer_4state(
         obs_list, dist_list, rate_list, log_init.copy(),
         lam_nuc=147.0,         # FIXED: full nucleosome
@@ -255,13 +281,15 @@ def main():
         lam_tf=20.0,           # FIXED: TF footprint
         p_nuc_to_linker=0.7,
         p_open_to_tf=0.05,
-        open_enrichment=5.0,   # OPEN: highest methylation
-        linker_enrichment=3.0, # LINKER: moderate methylation (< OPEN)
+        open_enrichment=8.0,   # OPEN: highest methylation (start high)
+        linker_enrichment=3.0, # LINKER: moderate methylation (start low)
         p_meth_nuc=0.02,
         p_meth_tf=0.02,
         max_iter=20, tol=1e-4,
         e_step_max_fibers=10000,
         fix_lambdas=True,
+        max_linker_ratio=max_linker_ratio,
+        fix_linker_enrichment=fix_linker,
     )
 
     lam_nuc = result['lam_nuc']
@@ -347,7 +375,7 @@ def main():
     ax1.fill_between(offsets_bp, y3, 1.0,
                      color='#95a5a6', alpha=0.8, label='NUCLEOSOME')
     ax1.set_ylabel('State fraction')
-    ax1.set_title(f'4-State HMM (fixed λ, sep. enrichment) at Abf1 Sites '
+    ax1.set_title(f'4-State HMM [{tag}] at Abf1 Sites '
                   f'(n={len(decoded)} fibers, {len(sites)} sites)\n'
                   f'e_open={enrich_open:.2f}, e_linker={enrich_linker:.2f}, '
                   f'p_nuc={p_nuc_meth:.4f}, p_tf={p_tf_meth:.4f}')

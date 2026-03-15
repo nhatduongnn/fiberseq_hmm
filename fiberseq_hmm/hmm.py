@@ -618,6 +618,8 @@ def baum_welch_kmer_4state(
     tol: float = 1e-4,
     e_step_max_fibers: int = 0,
     fix_lambdas: bool = False,
+    max_linker_ratio: float = None,
+    fix_linker_enrichment: bool = False,
 ) -> dict:
     """Baum-Welch for 4-state HMM: OPEN / NUCLEOSOME / LINKER / TF_BOUND.
 
@@ -629,7 +631,9 @@ def baum_welch_kmer_4state(
         linker_enrichment: enrichment factor for LINKER state (lower than OPEN).
         fix_lambdas: if True, all lambdas are fixed and only mixing probs are searched.
         e_step_max_fibers: if > 0, subsample this many fibers for E-step.
-            Speeds up training with large datasets. 0 = use all fibers.
+        max_linker_ratio: if set, cap linker_enrichment <= open_enrichment * ratio.
+            Prevents LINKER from collapsing to OPEN emissions.
+        fix_linker_enrichment: if True, linker_enrichment is not updated in M-step.
 
     Returns:
         dict with learned params and ll_history
@@ -722,8 +726,11 @@ def baum_welch_kmer_4state(
             open_enrichment = np.clip(weighted_meth_open / weighted_rate_open, 1.0, 50.0)
 
         # M-step: linker_enrichment (from LINKER only — moderate methylation)
-        if weighted_rate_linker > 0:
-            linker_enrichment = np.clip(weighted_meth_linker / weighted_rate_linker, 0.5, open_enrichment)
+        if not fix_linker_enrichment and weighted_rate_linker > 0:
+            upper = open_enrichment
+            if max_linker_ratio is not None:
+                upper = open_enrichment * max_linker_ratio
+            linker_enrichment = np.clip(weighted_meth_linker / weighted_rate_linker, 0.5, upper)
 
         # M-step: p_meth_nuc
         if total_gamma_nuc > 0:
