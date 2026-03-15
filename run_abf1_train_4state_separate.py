@@ -51,7 +51,7 @@ PARQUET_DIRS = [
     f"{BASE}/data/chrIII_mata",
     f"{BASE}/data/chrIII_matalpha",
 ]
-FLANK = 500          # bp flanking motif center
+FLANK = 600          # bp flanking motif center (load window)
 MIN_SCORE = 1000     # ChExMix score; 1000 = high-confidence Abf1 sites
 MIN_QUAL = 0.4       # minimum m6A call quality
 MIN_OBSERVABLE = 10  # minimum observable positions per fiber
@@ -315,12 +315,12 @@ def main():
         print("No fibers found! Check parquet paths and chromosome names.")
         sys.exit(1)
 
-    # QC: require fibers span ±SPAN_REQUIRED from motif center
+    # QC: require fiber alignment spans ±SPAN_REQUIRED from motif center
     if SPAN_REQUIRED > 0:
         filtered = []
         for f, site in all_fiber_data:
-            offsets = f['positions'] - site['center']
-            if offsets.min() <= -SPAN_REQUIRED and offsets.max() >= SPAN_REQUIRED:
+            if (f['fiber_start'] <= site['center'] - SPAN_REQUIRED and
+                    f['fiber_end'] >= site['center'] + SPAN_REQUIRED):
                 filtered.append((f, site))
         print(f"After spanning ±{SPAN_REQUIRED}bp filter: {len(filtered)} fibers")
         all_fiber_data = filtered
