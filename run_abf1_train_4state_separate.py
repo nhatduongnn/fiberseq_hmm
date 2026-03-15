@@ -51,10 +51,11 @@ PARQUET_DIRS = [
     f"{BASE}/data/chrIII_mata",
     f"{BASE}/data/chrIII_matalpha",
 ]
-FLANK = 600          # bp flanking motif center
+FLANK = 500          # bp flanking motif center
 MIN_SCORE = 1000     # ChExMix score; 1000 = high-confidence Abf1 sites
 MIN_QUAL = 0.4       # minimum m6A call quality
 MIN_OBSERVABLE = 10  # minimum observable positions per fiber
+SPAN_REQUIRED = 500  # fibers must span ±this many bp from motif center
 
 # Yeast chromosome name mapping (sacCer3 uses chrI-chrXVI)
 CHROM_MAP = {
@@ -218,28 +219,48 @@ def load_fibers_single_pass(parquet_paths, sites, ref_seqs, kmer_rates_dict):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--variant', required=True,
-                        choices=['ratio06', 'ratio08', 'fixed', 'topo'],
+                        choices=['ratio06', 'ratio08', 'fixed', 'topo',
+                                 'qc_all', 'qc_p10p90', 'qc_p25p75'],
                         help='Constraint variant for linker_enrichment')
     args = parser.parse_args()
 
+    # All new qc_ variants use topo + ratio06 + spanning + m6A rate filter
     # Configure variant
     if args.variant == 'ratio06':
         max_linker_ratio = 0.6
         fix_linker = False
         tag = 'ratio06'
+        m6a_rate_range = None
     elif args.variant == 'ratio08':
         max_linker_ratio = 0.8
         fix_linker = False
         tag = 'ratio08'
+        m6a_rate_range = None
     elif args.variant == 'topo':
-        # New topology (no direct OPEN<->NUC) + ratio06 constraint
         max_linker_ratio = 0.6
         fix_linker = False
         tag = 'topo'
+        m6a_rate_range = None
+    elif args.variant == 'qc_all':
+        max_linker_ratio = 0.6
+        fix_linker = False
+        tag = 'qc_all'
+        m6a_rate_range = (0.05, 1.0)
+    elif args.variant == 'qc_p10p90':
+        max_linker_ratio = 0.6
+        fix_linker = False
+        tag = 'qc_p10p90'
+        m6a_rate_range = 'p10p90'  # computed after loading
+    elif args.variant == 'qc_p25p75':
+        max_linker_ratio = 0.6
+        fix_linker = False
+        tag = 'qc_p25p75'
+        m6a_rate_range = 'p25p75'  # computed after loading
     else:  # fixed
         max_linker_ratio = None
         fix_linker = True
         tag = 'fixed'
+        m6a_rate_range = None
 
     OUTPUT_PKL = f'hmm_4state_abf1_{tag}.pkl'
     OUTPUT_COMPOSITE = f'abf1_4state_{tag}_composite.png'
@@ -265,9 +286,37 @@ def main():
     print("\nLoading fibers (single-pass)...")
     all_fiber_data = load_fibers_single_pass(parquet_paths, sites, ref_seqs, kmer_rates)
 
-    print(f"\nTotal fibers: {len(all_fiber_data)}")
+    print(f"\nTotal fibers (raw): {len(all_fiber_data)}")
     if len(all_fiber_data) == 0:
         print("No fibers found! Check parquet paths and chromosome names.")
+        sys.exit(1)
+
+    # QC: require fibers span ±SPAN_REQUIRED from motif center
+    if SPAN_REQUIRED > 0:
+        filtered = []
+        for f, site in all_fiber_data:
+            offsets = f['positions'] - site['center']
+            if offsets.min() <= -SPAN_REQUIRED and offsets.max() >= SPAN_REQUIRED:
+                filtered.append((f, site))
+        print(f"After spanning ±{SPAN_REQUIRED}bp filter: {len(filtered)} fibers")
+        all_fiber_data = filtered
+
+    # QC: m6A rate filtering
+    if m6a_rate_range is not None:
+        rates = np.array([np.mean(f['observations']) for f, _ in all_fiber_data])
+        if m6a_rate_range == 'p10p90':
+            lo, hi = np.percentile(rates, [10, 90])
+        elif m6a_rate_range == 'p25p75':
+            lo, hi = np.percentile(rates, [25, 75])
+        else:
+            lo, hi = m6a_rate_range
+        filtered = [(f, s) for (f, s), r in zip(all_fiber_data, rates) if lo <= r <= hi]
+        print(f"After m6A rate filter [{lo:.3f}, {hi:.3f}]: {len(filtered)} fibers")
+        all_fiber_data = filtered
+
+    print(f"Final fiber count: {len(all_fiber_data)}")
+    if len(all_fiber_data) == 0:
+        print("No fibers after filtering!")
         sys.exit(1)
 
     obs_list = [f['observations'].astype(np.int8) for f, _ in all_fiber_data]

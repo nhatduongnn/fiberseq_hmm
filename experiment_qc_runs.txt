@@ -1,0 +1,33 @@
+Experiment: QC fiber filtering for 4-state HMM training
+Date: 2026-03-15
+
+== Goal ==
+Test whether QC filtering on input fibers improves TF detection at Abf1 sites.
+
+== Changes from previous "topo" run ==
+1. FLANK reduced from 600 to 500bp
+2. Fibers must span ±500bp from motif center (full window)
+3. m6A rate filtering (three levels)
+4. Same model: fixed lambdas, topo (no direct OPEN<->NUC), ratio06 linker constraint
+
+== Variants ==
+qc_all:    spanning ±500bp + m6A rate >= 0.05        (~15,400 fibers)
+qc_p10p90: spanning ±500bp + m6A rate p10–p90        (~12,600 fibers)
+qc_p25p75: spanning ±500bp + m6A rate p25–p75        (~7,900 fibers)
+
+Expected m6A rate percentiles (from QC analysis on 15,752 spanning fibers):
+  p10=0.099  p25=0.125  p50=0.155  p75=0.194  p90=0.246
+
+== Fixed model parameters ==
+lam_nuc=147, lam_open=100, lam_linker=15, lam_tf=20
+fix_lambdas=True
+max_linker_ratio=0.6 (linker_enrichment <= 0.6 * open_enrichment)
+Initial: open_enrichment=8.0, linker_enrichment=3.0
+max_iter=20, e_step_max_fibers=10000 (or all if < 10k)
+Topology: OPEN <-> LINKER <-> NUC, OPEN <-> TF <-> OPEN (no direct OPEN<->NUC)
+
+== What we're looking for ==
+- Does TF_BOUND appear at Abf1 motif center (position 0)?
+- Does tighter m6A filtering sharpen TF detection vs more noise?
+- Segment length distributions: TF ~20-40bp, NUC ~147bp, LINKER ~15bp
+- Learned enrichments: open > linker separation maintained?
