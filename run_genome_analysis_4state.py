@@ -215,27 +215,26 @@ def coverage_analysis(chrom_data, outdir):
     return chrom_stats
 
 
-def locus_plot(chrom_data, outdir, chrom='chrI', center=61939, window=500,
+def locus_plot(chrom_data, outdir, chrom='chrI', region_start=61000, region_end=63000,
                locus_name='ERV46'):
     """Plot raw m6A and HMM states for fibers at a specific locus."""
-    print(f"\n=== Locus plot: {locus_name} ({chrom}:{center}+/-{window}bp) ===")
+    center = (region_start + region_end) // 2
+    print(f"\n=== Locus plot: {locus_name} ({chrom}:{region_start:,}-{region_end:,}) ===")
 
     if chrom not in chrom_data:
         print(f"  WARNING: {chrom} not in results, skipping")
         return
 
     data = chrom_data[chrom]
-    region_start = center - window
-    region_end = center + window
 
-    # Find fibers overlapping this region
+    # Include all fibers that overlap the region (already QC-filtered during prediction)
     fiber_list = []
     for r in data['results']:
         positions = r['fiber']['positions']
         if positions[-1] < region_start or positions[0] > region_end:
             continue
         mask = (positions >= region_start) & (positions <= region_end)
-        if mask.sum() < 10:
+        if mask.sum() < 3:
             continue
 
         pos = positions[mask]
@@ -254,13 +253,13 @@ def locus_plot(chrom_data, outdir, chrom='chrI', center=61939, window=500,
         return
 
     # Subsample if too many
-    MAX_FIBERS = 500
+    MAX_FIBERS = 1000
     if len(fiber_list) > MAX_FIBERS:
         step = len(fiber_list) / MAX_FIBERS
         fiber_list = [fiber_list[int(i * step)] for i in range(MAX_FIBERS)]
 
     n_fibers = len(fiber_list)
-    composite_width = 2 * window + 1
+    composite_width = region_end - region_start + 1
     x = np.arange(region_start, region_end + 1)
 
     # Composites
@@ -383,9 +382,9 @@ def main():
     parser.add_argument('--outdir', default=None,
                         help='Output directory for plots (default: same as results-dir)')
     parser.add_argument('--locus-chrom', default='chrI')
-    parser.add_argument('--locus-center', type=int, default=61939)
+    parser.add_argument('--locus-start', type=int, default=61000)
+    parser.add_argument('--locus-end', type=int, default=63000)
     parser.add_argument('--locus-name', default='ERV46')
-    parser.add_argument('--locus-window', type=int, default=500)
     args = parser.parse_args()
 
     outdir = Path(args.outdir) if args.outdir else Path(args.results_dir)
@@ -407,8 +406,8 @@ def main():
 
     # 3. Locus plot
     locus_plot(chrom_data, outdir,
-               chrom=args.locus_chrom, center=args.locus_center,
-               window=args.locus_window, locus_name=args.locus_name)
+               chrom=args.locus_chrom, region_start=args.locus_start,
+               region_end=args.locus_end, locus_name=args.locus_name)
 
     print("\nDone!")
 
