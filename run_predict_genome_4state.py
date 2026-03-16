@@ -50,8 +50,15 @@ def load_genome(fasta_path):
 
 def load_fibers_single_pass(parquet_paths, genome, kmer_rates,
                              min_qual=0.4, min_observable=20,
+                             min_fiber_length=1000,
+                             m6a_rate_range=None,
                              chunk_size=2_000_000):
-    """Load all fibers from parquet in a single pass, partitioned by chromosome."""
+    """Load all fibers from parquet in a single pass, partitioned by chromosome.
+
+    Args:
+        min_fiber_length: minimum alignment length in bp
+        m6a_rate_range: (lo, hi) tuple for per-fiber m6A rate filter, or None
+    """
     print("  Precomputing observable positions...")
     obs_positions = {}
     for chrom, seq in genome.items():
@@ -130,7 +137,19 @@ def load_fibers_single_pass(parquet_paths, genome, kmer_rates,
             if len(positions) < min_observable:
                 continue
 
+            # Fiber length filter
+            fiber_len = fiber_end - fiber_start
+            if fiber_len < min_fiber_length:
+                continue
+
             observations = build_observation_vector(positions, fiber['meth_positions'])
+
+            # m6A rate filter
+            if m6a_rate_range is not None:
+                rate = np.mean(observations)
+                if rate < m6a_rate_range[0] or rate > m6a_rate_range[1]:
+                    continue
+
             kr = get_position_kmer_rates(chrom_seq, positions, strand, kmer_rates)
 
             fibers.append({
@@ -189,6 +208,12 @@ def main():
                         help='Training results pickle (e.g. hmm_4state_abf1_qc_all.pkl)')
     parser.add_argument('--outdir', default='results_4state')
     parser.add_argument('--workers', type=int, default=0)
+    parser.add_argument('--min-fiber-length', type=int, default=1000,
+                        help='Minimum fiber alignment length in bp (default: 1000)')
+    parser.add_argument('--m6a-rate-lo', type=float, default=None,
+                        help='Minimum per-fiber m6A rate (e.g. 0.05)')
+    parser.add_argument('--m6a-rate-hi', type=float, default=None,
+                        help='Maximum per-fiber m6A rate (e.g. 0.40)')
     args = parser.parse_args()
 
     outdir = Path(args.outdir)
@@ -226,9 +251,20 @@ def main():
     print(f"\nFound {len(parquet_paths)} parquet files")
 
     # Single-pass loading
+    m6a_rate_range = None
+    if args.m6a_rate_lo is not None or args.m6a_rate_hi is not None:
+        lo = args.m6a_rate_lo if args.m6a_rate_lo is not None else 0.0
+        hi = args.m6a_rate_hi if args.m6a_rate_hi is not None else 1.0
+        m6a_rate_range = (lo, hi)
+
+    print(f"\nQC filters: min_fiber_length={args.min_fiber_length}bp, m6a_rate_range={m6a_rate_range}")
+
     t0 = time.time()
     print("\nLoading fibers (single pass)...")
-    chrom_fibers = load_fibers_single_pass(parquet_paths, genome, kmer_rates)
+    chrom_fibers = load_fibers_single_pass(
+        parquet_paths, genome, kmer_rates,
+        min_fiber_length=args.min_fiber_length,
+        m6a_rate_range=m6a_rate_range)
     load_time = time.time() - t0
     print(f"\nLoading done in {load_time:.0f}s")
 
