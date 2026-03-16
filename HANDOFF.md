@@ -7,7 +7,7 @@ Single-fiber chromatin state calling from FiberSeq m6A data using Hidden Markov 
 ## Repository layout
 
 ```
-fiberseq_hmm/                      # Python package
+fiberseq_hmm/                      # Python package (see "Package details" below)
   emissions.py                     # Per-position emission models (1-mer, 5-mer, 4-state)
   transitions.py                   # Distance-dependent transition matrices (2-state, 4-state)
   hmm.py                           # Forward, backward, Viterbi, Baum-Welch (N-state generic core)
@@ -223,6 +223,64 @@ Plotting conventions:
 - TF_BOUND: red (#E41A1C)
 - Fibers shown in natural order (no sorting)
 - Scatter-style m6A marks (not heatmap blocks)
+
+## Package details
+
+### emissions.py
+
+Builds emission probability matrices — P(methylation | state) at each observable position. Has versions for 2-state, 3-state, and 4-state models.
+
+Key functions:
+- `load_kmer_model(path)` — Load 5-mer methylation rate TSV into dict (256 k-mers)
+- `get_position_kmer_rates(ref_seq, positions, strand, kmer_rates)` — Look up expected methylation rate for each observable position based on its 5-mer context
+- `make_kmer_log_emission_seq_4state(kmer_rates, open_enrichment, p_meth_nuc, p_meth_tf, linker_enrichment)` — Returns `(T, 4, 2)` log-emission array
+
+**How k-mers are used in emissions:** K-mer rates only affect OPEN and LINKER state emissions (accessible states where the m6A-Tracer enzyme has access and its efficiency depends on local sequence context). NUC and TF_BOUND use flat constants regardless of k-mer context — when the enzyme is blocked by a nucleosome or TF, sequence context doesn't matter.
+
+This means the information from k-mers flows entirely through the likelihood *ratio* at each position. For an unmethylated observation at a high-rate k-mer: P(0|OPEN) is low but P(0|NUC) is high → strong evidence for protection. At a low-rate k-mer: P(0|OPEN) is already high → weak evidence either way. So the model does implicitly use k-mer context to weight evidence for/against protection, just through the OPEN side of the ratio.
+
+**Open question:** Could k-mer-aware TF emissions help? TF footprints protect specific adenines in motif sequences, which have distinctive k-mer contexts. A k-mer-dependent TF emission model might help distinguish TF protection from nucleosome protection. Currently unexplored.
+
+### transitions.py
+
+Builds transition matrices with distance-dependent exponential decay: P(stay) = exp(-d/lambda) where d is the genomic distance between consecutive observable adenines. This correctly handles variable adenine density — GC-rich stretches with few A's get appropriately uncertain transitions.
+
+Key functions:
+- `make_distance_log_transition_matrices_4state(distances, lam_nuc, lam_linker, lam_open, lam_tf, p_nuc_to_linker, p_open_to_tf)` — Returns `(T-1, 4, 4)` with topology constraints (forbidden transitions set to epsilon)
+- `make_log_initial_probs_4state(p_open, p_nuc, p_linker, p_tf)` — Log initial state probs
+
+### hmm.py
+
+Core HMM algorithms, all in log-space with scipy logsumexp. The forward, backward, Viterbi, and forward-backward functions are **N-state generic** — they work for 2, 3, or 4 states without modification. You never need to touch these.
+
+The Baum-Welch functions are model-specific because parameter estimation differs:
+- `baum_welch_kmer()` — 2-state, learns lambda + enrichment + p_meth_protected
+- `baum_welch_kmer_3state()` — 3-state, learns 6 parameters
+- `baum_welch_kmer_4state()` — 4-state, learns up to 10 parameters with options for fixing lambdas, capping linker enrichment, E-step subsampling
+
+Parameter estimation uses alternating 1D grid search (not gradient-based). Each iteration: run E-step (forward-backward on all/subsampled fibers), then sweep each parameter while holding others fixed, keeping the best.
+
+Supports both binary observations (0/1) and soft quality scores (float 0.0-1.0) transparently via `_build_emit_seq()`.
+
+### strand.py
+
+Bridge between raw parquet data and HMM input. Determines which reference positions are observable (Watson A's on + strand, Crick T's on - strand), builds observation vectors from methylation calls, and computes inter-position distances.
+
+Key functions:
+- `get_observable_positions(ref_seq, strand)` — Array of 0-based positions where m6A can be observed
+- `build_observation_vector(positions, meth_positions)` — Binary 0/1 vector
+- `build_soft_observation_vector(positions, meth_qual)` — Float quality-score vector
+- `get_inter_observation_distances(positions)` — Distance array for transition matrices
+
+### simulate.py
+
+Generates synthetic fibers with known parameters for testing. Samples state sequences from a transition matrix, then observations from emission probabilities. Used in `test_4state.py::test_4state_roundtrip_simulation` to verify Baum-Welch can recover known parameters.
+
+### io.py
+
+Loads fibers from parquet files for a genomic region. Handles chunked parquet reading, quality filtering (MIN_QUAL), strand assignment, and building observation vectors with optional k-mer rates. Returns list of fiber dicts ready for HMM input. Also has `states_to_bed()` for converting state arrays to BED format.
+
+Note: the genome-wide prediction script (`run_predict_genome_4state.py`) has its own single-pass loader that's more efficient for whole-genome — `io.py` is for region-based loading.
 
 ## Development history
 
