@@ -1,12 +1,16 @@
 #!/usr/bin/env python3 -u
-"""Genome-wide analysis of 4-state Viterbi predictions.
+"""Genome-wide 4-state analysis: composite figure per QC variant.
 
-Produces:
-  1. Autocorrelation of per-base protection signal (nucleosome periodicity)
-  2. Per-state coverage tracks
-  3. Locus plot for ERV46 region (chrI:~61939 ±500bp)
+Panels:
+  A. Raw m6A composite aligned at Abf1 motif centers
+  B. HMM state calls aligned at Abf1 motif centers (fiber heatmap)
+  C. Nucleosome protection autocorrelation
+  D. Segment length distributions by state
+  E. ERV46 locus: raw m6A (top) + HMM states (bottom)
 
-Reads per-chromosome pickles from run_predict_genome_4state.py output.
+Reads:
+  - Training pickle (Abf1-aligned decoded fibers) for panels A, B, D (Abf1)
+  - Genome-wide per-chromosome pickles for panels C, D (genome-wide), E
 """
 
 import sys
@@ -21,8 +25,16 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, Patch
+from matplotlib.gridspec import GridSpec
 
-STATE_NAMES = {0: 'OPEN', 1: 'NUC', 2: 'LINKER', 3: 'TF_BOUND'}
+# Chromosome name mapping (FIMO uses arabic, we use roman)
+ARAB_TO_ROMAN = {
+    'chr1': 'chrI', 'chr2': 'chrII', 'chr3': 'chrIII', 'chr4': 'chrIV',
+    'chr5': 'chrV', 'chr6': 'chrVI', 'chr7': 'chrVII', 'chr8': 'chrVIII',
+    'chr9': 'chrIX', 'chr10': 'chrX', 'chr11': 'chrXI', 'chr12': 'chrXII',
+    'chr13': 'chrXIII', 'chr14': 'chrXIV', 'chr15': 'chrXV', 'chr16': 'chrXVI',
+}
+
 STATE_COLORS = {
     0: '#4DAF4A',     # OPEN - green
     1: '#377EB8',     # NUC - blue
@@ -30,62 +42,172 @@ STATE_COLORS = {
     3: '#E41A1C',     # TF_BOUND - red
 }
 
+ABF1_WINDOW = 600
+MAX_ABF1_FIBERS = 2000
 
-def load_chrom_results(results_dir, chroms=None):
-    """Load per-chromosome pickles. Returns dict of chrom -> list of decoded fibers."""
-    results_dir = Path(results_dir)
-    chrom_data = {}
-    for pkl in sorted(results_dir.glob('hmm4_*.pkl')):
-        chrom = pkl.stem.replace('hmm4_', '')
-        if chroms is not None and chrom not in chroms:
+
+def load_fimo_matched_sites(peaks_bed, fimo_path):
+    """Match score=1000 ChExMix peaks to FIMO motifs for strand orientation."""
+    peaks = []
+    with open(peaks_bed) as f:
+        for line in f:
+            if line.startswith('track'):
+                continue
+            parts = line.strip().split('\t')
+            if int(parts[4]) == 1000:
+                peaks.append((parts[0], int(parts[1])))
+
+    fimo = []
+    with open(fimo_path) as f:
+        header = f.readline()
+        for line in f:
+            parts = line.strip().split('\t')
+            if parts[0] != '1':
+                continue
+            start_0 = int(parts[2]) - 1
+            stop = int(parts[3])
+            center = (start_0 + stop) // 2
+            fimo.append((parts[1], center, parts[4], start_0, stop))
+
+    matched = []
+    for pchrom, psummit in peaks:
+        best = None
+        best_dist = 999999
+        for fchrom, fcenter, fstrand, fstart, fstop in fimo:
+            if fchrom != pchrom:
+                continue
+            d = abs(fcenter - psummit)
+            if d < best_dist:
+                best_dist = d
+                best = (fchrom, fcenter, fstrand)
+        if best and best_dist <= 20:
+            roman = ARAB_TO_ROMAN.get(best[0], best[0])
+            matched.append((roman, best[1], best[2]))
+
+    return matched
+
+
+def build_abf1_data(train_pkl, fimo_matched):
+    """Extract Abf1-aligned fiber data from training pickle."""
+    with open(train_pkl, 'rb') as f:
+        data = pickle.load(f)
+
+    decoded = data['decoded']
+
+    # Build FIMO strand lookup
+    fimo_strand = {}
+    for chrom, center, strand in fimo_matched:
+        fimo_strand[(chrom, center)] = strand
+        # Also store for fuzzy matching
+        for offset in range(-20, 21):
+            fimo_strand.setdefault((chrom, center + offset), strand)
+
+    composite_width = 2 * ABF1_WINDOW + 1
+    meth_counts = np.zeros(composite_width)
+    total_counts = np.zeros(composite_width)
+    state_counts = np.zeros((composite_width, 4))
+    coverage = np.zeros(composite_width)
+
+    fiber_list = []
+
+    for d in decoded:
+        site = d['site']
+        positions = d['fiber']['positions']
+        obs = d['fiber']['observations']
+        path = d['path']
+
+        # Get FIMO strand
+        key = (site['chrom'], site['center'])
+        strand = fimo_strand.get(key)
+        if strand is None:
             continue
-        print(f"  Loading {pkl.name}...")
-        with open(pkl, 'rb') as f:
-            data = pickle.load(f)
-        chrom_data[chrom] = data
-        print(f"    {len(data['results']):,} fibers, {data['chrom_len']:,} bp")
-    return chrom_data
+
+        rel_pos = positions - site['center']
+        if strand == '-':
+            rel_pos = -rel_pos
+
+        mask = (rel_pos >= -ABF1_WINDOW) & (rel_pos <= ABF1_WINDOW)
+        if mask.sum() < 5:
+            continue
+
+        rp = rel_pos[mask]
+        ob = obs[mask]
+        pa = path[mask]
+
+        # Composite
+        for j in range(len(rp)):
+            idx = int(rp[j]) + ABF1_WINDOW
+            if 0 <= idx < composite_width:
+                meth_counts[idx] += ob[j]
+                total_counts[idx] += 1
+                state_counts[idx, pa[j]] += 1
+                coverage[idx] += 1
+
+        # Require spanning central ±100bp for fiber heatmap
+        if rp[0] > -100 or rp[-1] < 100:
+            continue
+
+        # State segments
+        segments = []
+        seg_start = rp[0]
+        seg_state = pa[0]
+        for j in range(1, len(rp)):
+            if pa[j] != seg_state:
+                segments.append((seg_start, rp[j-1], seg_state))
+                seg_start = rp[j]
+                seg_state = pa[j]
+        segments.append((seg_start, rp[-1], seg_state))
+
+        # m6A positions
+        meth_rp = rp[ob == 1]
+
+        fiber_list.append({
+            'meth_rp': meth_rp,
+            'segments': segments,
+        })
+
+    # Randomly shuffle fibers (no strand separation, no sorting)
+    rng = np.random.default_rng(42)
+    rng.shuffle(fiber_list)
+
+    if len(fiber_list) > MAX_ABF1_FIBERS:
+        fiber_list = fiber_list[:MAX_ABF1_FIBERS]
+
+    meth_rate = np.where(total_counts > 0, meth_counts / total_counts, np.nan)
+    safe_cov = np.maximum(coverage, 1)
+    state_frac = state_counts / safe_cov[:, np.newaxis]
+
+    print(f"  Abf1: {len(fiber_list)} fibers for heatmap, {len(fimo_matched)} sites")
+    return meth_rate, state_frac, fiber_list
 
 
-def compute_protection_track(chrom_data, chrom, bin_size=1):
-    """Compute per-base protection fraction (NUC or TF state) across a chromosome."""
-    data = chrom_data[chrom]
-    chrom_len = data['chrom_len']
-    n_bins = chrom_len // bin_size + 1
-    nuc_count = np.zeros(n_bins, dtype=np.float64)
-    total_count = np.zeros(n_bins, dtype=np.float64)
-
-    for r in data['results']:
-        positions = r['fiber']['positions']
-        path = r['path']
-        bins = positions // bin_size
-        valid = bins < n_bins
-        bins = bins[valid]
-        path = path[valid]
-        # NUC = state 1
-        nuc_count[bins] += (path == 1)
-        total_count[bins] += 1
-
-    return nuc_count, total_count
-
-
-def autocorrelation_analysis(chrom_data, outdir, max_lag=2000, bin_size=10):
+def compute_autocorrelation(chrom_data, max_lag=2000, bin_size=10):
     """Compute autocorrelation of nucleosome protection signal across all chromosomes."""
-    print("\n=== Autocorrelation analysis ===")
-
     all_autocorr = np.zeros(max_lag // bin_size + 1)
     n_chroms = 0
 
     for chrom in sorted(chrom_data.keys()):
-        nuc_count, total_count = compute_protection_track(chrom_data, chrom, bin_size=bin_size)
-        # Protection fraction, smoothed
+        data = chrom_data[chrom]
+        chrom_len = data['chrom_len']
+        n_bins = chrom_len // bin_size + 1
+        nuc_count = np.zeros(n_bins, dtype=np.float64)
+        total_count = np.zeros(n_bins, dtype=np.float64)
+
+        for r in data['results']:
+            positions = r['fiber']['positions']
+            path = r['path']
+            bins = positions // bin_size
+            valid = bins < n_bins
+            bins = bins[valid]
+            path_v = path[valid]
+            nuc_count[bins] += (path_v == 1)
+            total_count[bins] += 1
+
         safe = np.maximum(total_count, 1)
         prot_frac = nuc_count / safe
-        # Mask low-coverage regions
         good = total_count >= 5
         prot_frac[~good] = np.nan
 
-        # Fill NaN with mean for autocorrelation
         mean_val = np.nanmean(prot_frac)
         filled = np.where(np.isnan(prot_frac), mean_val, prot_frac)
         centered = filled - mean_val
@@ -102,133 +224,54 @@ def autocorrelation_analysis(chrom_data, outdir, max_lag=2000, bin_size=10):
 
         all_autocorr += autocorr
         n_chroms += 1
-        print(f"  {chrom}: mean protection = {mean_val:.3f}")
+        print(f"    {chrom}: mean protection = {mean_val:.3f}")
 
     all_autocorr /= n_chroms
     lags_bp = np.arange(len(all_autocorr)) * bin_size
-
-    # Plot
-    fig, ax = plt.subplots(figsize=(10, 4))
-    ax.plot(lags_bp, all_autocorr, 'b-', linewidth=1)
-    ax.axhline(0, color='gray', linestyle='--', alpha=0.5)
-    ax.set_xlabel('Lag (bp)')
-    ax.set_ylabel('Autocorrelation')
-    ax.set_title(f'Nucleosome protection autocorrelation ({n_chroms} chromosomes, bin={bin_size}bp)')
-    ax.set_xlim(0, max_lag)
-
-    # Mark peaks
-    from scipy.signal import find_peaks
-    peaks, props = find_peaks(all_autocorr[1:], distance=10 // bin_size * 10, prominence=0.01)
-    peaks += 1  # offset from skipping lag=0
-    for p in peaks[:5]:
-        ax.axvline(lags_bp[p], color='red', alpha=0.3, linestyle=':')
-        ax.annotate(f'{lags_bp[p]}bp', (lags_bp[p], all_autocorr[p]),
-                    textcoords='offset points', xytext=(5, 5), fontsize=8, color='red')
-
-    fig.tight_layout()
-    out = outdir / 'autocorrelation_nuc_protection.png'
-    fig.savefig(out, dpi=200, bbox_inches='tight')
-    print(f"  Saved {out}")
-    plt.close(fig)
-
+    print(f"  Autocorrelation: {n_chroms} chromosomes")
     return lags_bp, all_autocorr
 
 
-def coverage_analysis(chrom_data, outdir):
-    """Compute genome-wide per-state coverage summary."""
-    print("\n=== Coverage analysis ===")
+def compute_segment_lengths(chrom_data):
+    """Compute segment length distributions from genome-wide Viterbi paths."""
+    seg_lengths = {0: [], 1: [], 2: [], 3: []}
 
-    chrom_stats = []
     for chrom in sorted(chrom_data.keys()):
-        data = chrom_data[chrom]
-        chrom_len = data['chrom_len']
-        n_fibers = len(data['results'])
-
-        # Count state calls across all fibers
-        state_bp = {0: 0, 1: 0, 2: 0, 3: 0}
-        total_obs = 0
-        for r in data['results']:
-            path = r['path']
+        for r in chrom_data[chrom]['results']:
             positions = r['fiber']['positions']
-            # Use inter-position distances to estimate bp per state
+            path = r['path']
             if len(positions) < 2:
                 continue
-            dists = np.diff(positions)
-            for i in range(len(path) - 1):
-                state_bp[path[i]] += dists[i]
-                total_obs += dists[i]
 
-        chrom_stats.append({
-            'chrom': chrom,
-            'chrom_len': chrom_len,
-            'n_fibers': n_fibers,
-            'state_bp': state_bp,
-            'total_obs': total_obs,
-        })
-        fracs = {STATE_NAMES[s]: state_bp[s] / max(total_obs, 1) for s in range(4)}
-        print(f"  {chrom}: {n_fibers:,} fibers, "
-              f"OPEN={fracs['OPEN']:.1%}, NUC={fracs['NUC']:.1%}, "
-              f"LINKER={fracs['LINKER']:.1%}, TF={fracs['TF_BOUND']:.1%}")
+            seg_start_pos = positions[0]
+            seg_state = path[0]
+            for j in range(1, len(path)):
+                if path[j] != seg_state:
+                    seg_len = positions[j-1] - seg_start_pos
+                    if seg_len > 0:
+                        seg_lengths[seg_state].append(seg_len)
+                    seg_start_pos = positions[j]
+                    seg_state = path[j]
+            # Last segment
+            seg_len = positions[-1] - seg_start_pos
+            if seg_len > 0:
+                seg_lengths[seg_state].append(seg_len)
 
-    # Summary plot
-    chroms = [s['chrom'] for s in chrom_stats]
-    x = np.arange(len(chroms))
-    width = 0.8
+    for s in seg_lengths:
+        seg_lengths[s] = np.array(seg_lengths[s])
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8))
-
-    # Top: fiber counts
-    counts = [s['n_fibers'] for s in chrom_stats]
-    ax1.bar(x, counts, width, color='steelblue')
-    ax1.set_ylabel('Number of fibers')
-    ax1.set_title('Fiber count per chromosome')
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(chroms, rotation=45, ha='right', fontsize=8)
-
-    # Bottom: stacked state fractions
-    bottoms = np.zeros(len(chroms))
-    colors = ['#4DAF4A', '#377EB8', '#4DAF4A', '#E41A1C']
-    alphas = [0.9, 0.9, 0.5, 0.9]
-    labels = ['OPEN', 'NUC', 'LINKER', 'TF_BOUND']
-    for si in [0, 2, 3, 1]:  # plot order: OPEN, LINKER, TF, NUC
-        fracs = []
-        for s in chrom_stats:
-            tot = max(s['total_obs'], 1)
-            fracs.append(s['state_bp'][si] / tot)
-        ax2.bar(x, fracs, width, bottom=bottoms, color=colors[si],
-                alpha=alphas[si], label=labels[si])
-        bottoms += fracs
-
-    ax2.set_ylabel('State fraction')
-    ax2.set_title('State composition per chromosome')
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(chroms, rotation=45, ha='right', fontsize=8)
-    ax2.legend(loc='upper right', fontsize=8)
-    ax2.set_ylim(0, 1)
-
-    fig.tight_layout()
-    out = outdir / 'coverage_per_chrom.png'
-    fig.savefig(out, dpi=200, bbox_inches='tight')
-    print(f"  Saved {out}")
-    plt.close(fig)
-
-    return chrom_stats
+    return seg_lengths
 
 
-def locus_plot(chrom_data, outdir, chrom='chrI', region_start=61000, region_end=63000,
-               locus_name='ERV46'):
-    """Plot raw m6A and HMM states for fibers at a specific locus."""
-    center = (region_start + region_end) // 2
-    print(f"\n=== Locus plot: {locus_name} ({chrom}:{region_start:,}-{region_end:,}) ===")
-
+def build_locus_data(chrom_data, chrom, region_start, region_end):
+    """Extract fibers overlapping a locus from genome-wide predictions."""
     if chrom not in chrom_data:
-        print(f"  WARNING: {chrom} not in results, skipping")
-        return
+        print(f"  WARNING: {chrom} not in results")
+        return None, None
 
     data = chrom_data[chrom]
-
-    # Include all fibers that overlap the region (already QC-filtered during prediction)
     fiber_list = []
+
     for r in data['results']:
         positions = r['fiber']['positions']
         if positions[-1] < region_start or positions[0] > region_end:
@@ -245,28 +288,20 @@ def locus_plot(chrom_data, outdir, chrom='chrI', region_start=61000, region_end=
             'positions': pos,
             'observations': obs,
             'path': path,
-            'strand': r['fiber']['strand'],
         })
 
-    print(f"  {len(fiber_list)} fibers overlap region")
-    if len(fiber_list) == 0:
-        return
+    # Random order
+    rng = np.random.default_rng(42)
+    rng.shuffle(fiber_list)
 
-    # Subsample if too many
     MAX_FIBERS = 1000
     if len(fiber_list) > MAX_FIBERS:
-        step = len(fiber_list) / MAX_FIBERS
-        fiber_list = [fiber_list[int(i * step)] for i in range(MAX_FIBERS)]
-
-    n_fibers = len(fiber_list)
-    composite_width = region_end - region_start + 1
-    x = np.arange(region_start, region_end + 1)
+        fiber_list = fiber_list[:MAX_FIBERS]
 
     # Composites
+    composite_width = region_end - region_start + 1
     meth_counts = np.zeros(composite_width)
     total_counts = np.zeros(composite_width)
-    state_counts = np.zeros((composite_width, 4))
-    coverage = np.zeros(composite_width)
 
     for fd in fiber_list:
         for j in range(len(fd['positions'])):
@@ -274,93 +309,55 @@ def locus_plot(chrom_data, outdir, chrom='chrI', region_start=61000, region_end=
             if 0 <= idx < composite_width:
                 meth_counts[idx] += fd['observations'][j]
                 total_counts[idx] += 1
-                state_counts[idx, fd['path'][j]] += 1
-                coverage[idx] += 1
 
     meth_rate = np.where(total_counts > 0, meth_counts / total_counts, np.nan)
-    safe_cov = np.maximum(coverage, 1)
-    state_frac = state_counts / safe_cov[:, np.newaxis]
 
-    # ---- PLOT ----
-    fig, axes = plt.subplots(4, 1, figsize=(14, 20),
-                              gridspec_kw={'height_ratios': [1.2, 2.5, 1.2, 2.5]})
+    print(f"  Locus {chrom}:{region_start}-{region_end}: {len(fiber_list)} fibers")
+    return meth_rate, fiber_list
 
-    # Panel 1: Composite raw m6A
-    ax = axes[0]
-    ax.bar(x, meth_rate, width=1, color='darkred', alpha=0.5, linewidth=0)
-    ax.axvline(center, color='black', linestyle='--', alpha=0.3, linewidth=0.5)
+
+def make_composite_figure(tag, abf1_meth_rate, abf1_state_frac, abf1_fibers,
+                          lags_bp, autocorr, seg_lengths,
+                          locus_meth_rate, locus_fibers,
+                          locus_chrom, locus_start, locus_end, locus_name,
+                          outdir):
+    """Build the 7-panel composite figure."""
+
+    fig = plt.figure(figsize=(18, 28))
+    gs = GridSpec(7, 2, figure=fig, height_ratios=[1.0, 2.5, 1.0, 2.5, 1.0, 1.0, 2.5],
+                  hspace=0.35, wspace=0.3)
+
+    abf1_x = np.arange(-ABF1_WINDOW, ABF1_WINDOW + 1)
+    n_abf1 = len(abf1_fibers)
+
+    # --- Panel A: Raw m6A composite at Abf1 (full width) ---
+    ax = fig.add_subplot(gs[0, :])
+    ax.bar(abf1_x, abf1_meth_rate, width=1, color='darkred', alpha=0.5, linewidth=0)
+    ax.axvline(0, color='black', linestyle='--', alpha=0.3, linewidth=0.5)
     ax.set_ylabel('P(methylated)')
-    ax.set_title(f'Raw m6A signal at {locus_name} ({chrom}:{region_start:,}-{region_end:,})')
-    ax.set_xlim(region_start, region_end)
+    ax.set_title(f'A. Raw m6A composite at Abf1 sites (score=1000)', fontsize=11, fontweight='bold', loc='left')
+    ax.set_xlim(-ABF1_WINDOW, ABF1_WINDOW)
     ax.set_ylim(0, 0.5)
+    ax.set_xlabel('Distance from Abf1 motif center (bp)')
 
-    # Panel 2: Single-fiber m6A scatter
-    ax = axes[1]
-    all_x = []
-    all_y = []
-    for fi, fd in enumerate(fiber_list):
-        meth_pos = fd['positions'][fd['observations'] == 1]
-        for mp in meth_pos:
-            all_x.append(mp)
-            all_y.append(fi)
-    if all_x:
-        ax.scatter(all_x, all_y, s=1.5, c='darkred', alpha=0.7, linewidths=0)
-    ax.axvline(center, color='black', linestyle='--', alpha=0.3, linewidth=0.5)
+    # --- Panel B: HMM state segments at Abf1 (full width) ---
+    ax = fig.add_subplot(gs[1, :])
+    for fi, fd in enumerate(abf1_fibers):
+        for seg_start, seg_end, state in fd['segments']:
+            s0 = max(seg_start, -ABF1_WINDOW)
+            s1 = min(seg_end, ABF1_WINDOW)
+            if s1 > s0:
+                ax.add_patch(Rectangle((s0, fi - 0.4), s1 - s0, 0.8,
+                                        facecolor=STATE_COLORS[state],
+                                        alpha=0.6, linewidth=0))
+    ax.axvline(0, color='black', linestyle='--', alpha=0.3, linewidth=0.5)
     ax.set_ylabel('Fiber')
-    ax.set_title(f'Raw m6A calls ({n_fibers} fibers)')
-    ax.set_xlim(region_start, region_end)
-    ax.set_ylim(-1, n_fibers)
+    ax.set_xlabel('Distance from Abf1 motif center (bp)')
+    ax.set_title(f'B. HMM 4-state calls at Abf1 sites ({n_abf1} fibers, random order)',
+                 fontsize=11, fontweight='bold', loc='left')
+    ax.set_xlim(-ABF1_WINDOW, ABF1_WINDOW)
+    ax.set_ylim(-1, n_abf1)
     ax.invert_yaxis()
-
-    # Panel 3: HMM state composite (stacked)
-    ax = axes[2]
-    accessible = state_frac[:, 0] + state_frac[:, 2]  # OPEN + LINKER
-    y0 = np.zeros(composite_width)
-    y1 = accessible
-    y2 = y1 + state_frac[:, 3]  # + TF
-    ax.fill_between(x, y0, y1, color='#4DAF4A', alpha=0.8, label='OPEN+LINKER')
-    ax.fill_between(x, y1, y2, color='#E41A1C', alpha=0.8, label='TF_BOUND')
-    ax.fill_between(x, y2, 1.0, color='#377EB8', alpha=0.8, label='NUC')
-    ax.axvline(center, color='black', linestyle='--', alpha=0.3, linewidth=0.5)
-    ax.set_ylabel('State fraction')
-    ax.set_title('HMM 4-state calls (composite)')
-    ax.legend(loc='upper right', fontsize=8)
-    ax.set_xlim(region_start, region_end)
-    ax.set_ylim(0, 1)
-
-    # Panel 4: Single-fiber HMM segments
-    ax = axes[3]
-    for fi, fd in enumerate(fiber_list):
-        pos = fd['positions']
-        path = fd['path']
-        seg_start = pos[0]
-        seg_state = path[0]
-        for j in range(1, len(pos)):
-            if path[j] != seg_state:
-                s0 = max(seg_start, region_start)
-                s1 = min(pos[j-1], region_end)
-                if s1 > s0:
-                    ax.add_patch(Rectangle((s0, fi - 0.4), s1 - s0, 0.8,
-                                            facecolor=STATE_COLORS[seg_state],
-                                            alpha=0.6, linewidth=0))
-                seg_start = pos[j]
-                seg_state = path[j]
-        # Last segment
-        s0 = max(seg_start, region_start)
-        s1 = min(pos[-1], region_end)
-        if s1 > s0:
-            ax.add_patch(Rectangle((s0, fi - 0.4), s1 - s0, 0.8,
-                                    facecolor=STATE_COLORS[seg_state],
-                                    alpha=0.6, linewidth=0))
-
-    ax.axvline(center, color='black', linestyle='--', alpha=0.3, linewidth=0.5)
-    ax.set_ylabel('Fiber')
-    ax.set_xlabel(f'Position on {chrom} (bp)')
-    ax.set_title(f'HMM 4-state segments ({n_fibers} fibers)')
-    ax.set_xlim(region_start, region_end)
-    ax.set_ylim(-1, n_fibers)
-    ax.invert_yaxis()
-
     legend_elements = [
         Patch(facecolor='#4DAF4A', label='OPEN/LINKER'),
         Patch(facecolor='#377EB8', label='NUC'),
@@ -368,19 +365,131 @@ def locus_plot(chrom_data, outdir, chrom='chrI', region_start=61000, region_end=
     ]
     ax.legend(handles=legend_elements, loc='upper right', fontsize=8)
 
-    fig.tight_layout()
-    out = outdir / f'locus_{locus_name}_{chrom}.png'
+    # --- Panel C: Autocorrelation (left) ---
+    ax = fig.add_subplot(gs[2, 0])
+    ax.plot(lags_bp, autocorr, 'b-', linewidth=1)
+    ax.axhline(0, color='gray', linestyle='--', alpha=0.5)
+    ax.set_xlabel('Lag (bp)')
+    ax.set_ylabel('Autocorrelation')
+    ax.set_title('C. Nucleosome protection autocorrelation', fontsize=11, fontweight='bold', loc='left')
+    ax.set_xlim(0, 2000)
+
+    # Mark peaks
+    try:
+        from scipy.signal import find_peaks
+        peaks, _ = find_peaks(autocorr[1:], distance=8, prominence=0.01)
+        peaks += 1
+        for p in peaks[:4]:
+            ax.axvline(lags_bp[p], color='red', alpha=0.3, linestyle=':')
+            ax.annotate(f'{lags_bp[p]}bp', (lags_bp[p], autocorr[p]),
+                        textcoords='offset points', xytext=(5, 5), fontsize=7, color='red')
+    except ImportError:
+        pass
+
+    # --- Panel D: Segment length distributions (right, panel C row) ---
+    ax = fig.add_subplot(gs[2, 1])
+    state_labels = {0: 'OPEN', 1: 'NUC', 2: 'LINKER', 3: 'TF_BOUND'}
+    state_plot_colors = {0: '#4DAF4A', 1: '#377EB8', 2: '#90C987', 3: '#E41A1C'}
+    bins_short = np.arange(0, 100, 2)
+    bins_long = np.arange(0, 500, 5)
+
+    for state in [1, 0, 2, 3]:
+        lengths = seg_lengths[state]
+        if len(lengths) == 0:
+            continue
+        b = bins_long if state == 1 else bins_short
+        ax.hist(lengths, bins=b, alpha=0.5, color=state_plot_colors[state],
+                label=f"{state_labels[state]} (n={len(lengths):,}, med={np.median(lengths):.0f}bp)",
+                density=True)
+
+    ax.set_xlabel('Segment length (bp)')
+    ax.set_ylabel('Density')
+    ax.set_title('D. Segment length distributions', fontsize=11, fontweight='bold', loc='left')
+    ax.set_xlim(0, 500)
+    ax.legend(fontsize=7)
+
+    # --- Panel E: Locus raw m6A scatter (full width) ---
+    locus_x = np.arange(locus_start, locus_end + 1)
+    n_locus = len(locus_fibers)
+
+    ax = fig.add_subplot(gs[3, :])
+    ax.bar(locus_x, locus_meth_rate, width=1, color='darkred', alpha=0.5, linewidth=0)
+    ax.set_ylabel('P(methylated)')
+    ax.set_title(f'E. Raw m6A at {locus_name} ({locus_chrom}:{locus_start:,}-{locus_end:,})',
+                 fontsize=11, fontweight='bold', loc='left')
+    ax.set_xlim(locus_start, locus_end)
+    ax.set_ylim(0, 0.5)
+
+    # --- Panel F: Locus m6A scatter per fiber (full width) ---
+    ax = fig.add_subplot(gs[4, :])
+    all_x = []
+    all_y = []
+    for fi, fd in enumerate(locus_fibers):
+        meth_pos = fd['positions'][fd['observations'] == 1]
+        for mp in meth_pos:
+            all_x.append(mp)
+            all_y.append(fi)
+    if all_x:
+        ax.scatter(all_x, all_y, s=0.8, c='darkred', alpha=0.6, linewidths=0)
+    ax.set_ylabel('Fiber')
+    ax.set_title(f'F. Raw m6A calls at {locus_name} ({n_locus} fibers)',
+                 fontsize=11, fontweight='bold', loc='left')
+    ax.set_xlim(locus_start, locus_end)
+    ax.set_ylim(-1, n_locus)
+    ax.invert_yaxis()
+
+    # --- Panel G: Locus HMM state segments (full width) ---
+    ax = fig.add_subplot(gs[5, :])
+    for fi, fd in enumerate(locus_fibers):
+        pos = fd['positions']
+        path = fd['path']
+        seg_start = pos[0]
+        seg_state = path[0]
+        for j in range(1, len(pos)):
+            if path[j] != seg_state:
+                s0 = max(seg_start, locus_start)
+                s1 = min(pos[j-1], locus_end)
+                if s1 > s0:
+                    ax.add_patch(Rectangle((s0, fi - 0.4), s1 - s0, 0.8,
+                                            facecolor=STATE_COLORS[seg_state],
+                                            alpha=0.6, linewidth=0))
+                seg_start = pos[j]
+                seg_state = path[j]
+        s0 = max(seg_start, locus_start)
+        s1 = min(pos[-1], locus_end)
+        if s1 > s0:
+            ax.add_patch(Rectangle((s0, fi - 0.4), s1 - s0, 0.8,
+                                    facecolor=STATE_COLORS[seg_state],
+                                    alpha=0.6, linewidth=0))
+
+    ax.set_ylabel('Fiber')
+    ax.set_xlabel(f'Position on {locus_chrom} (bp)')
+    ax.set_title(f'G. HMM 4-state calls at {locus_name} ({n_locus} fibers)',
+                 fontsize=11, fontweight='bold', loc='left')
+    ax.set_xlim(locus_start, locus_end)
+    ax.set_ylim(-1, n_locus)
+    ax.invert_yaxis()
+    ax.legend(handles=legend_elements, loc='upper right', fontsize=8)
+
+    out = outdir / f'composite_4state_{tag}.png'
     fig.savefig(out, dpi=200, bbox_inches='tight')
     print(f"  Saved {out}")
     plt.close(fig)
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Genome-wide 4-state analysis')
+    parser = argparse.ArgumentParser(description='Genome-wide 4-state composite analysis')
+    parser.add_argument('--train-pkl', required=True,
+                        help='Training pickle (e.g. hmm_4state_abf1_qc_all.pkl)')
     parser.add_argument('--results-dir', required=True,
                         help='Directory with hmm4_chr*.pkl files')
-    parser.add_argument('--outdir', default=None,
-                        help='Output directory for plots (default: same as results-dir)')
+    parser.add_argument('--peaks-bed', required=True,
+                        help='ChExMix peaks BED file')
+    parser.add_argument('--fimo-path', required=True,
+                        help='FIMO motifs file')
+    parser.add_argument('--tag', required=True,
+                        help='Label for output (e.g. qc_all)')
+    parser.add_argument('--outdir', default=None)
     parser.add_argument('--locus-chrom', default='chrI')
     parser.add_argument('--locus-start', type=int, default=61000)
     parser.add_argument('--locus-end', type=int, default=63000)
@@ -390,24 +499,51 @@ def main():
     outdir = Path(args.outdir) if args.outdir else Path(args.results_dir)
     outdir.mkdir(exist_ok=True)
 
-    # Load all available chromosome results
-    print("Loading chromosome results...")
-    chrom_data = load_chrom_results(args.results_dir)
+    # 1. Load FIMO-matched sites
+    print("Loading FIMO-matched Abf1 sites...")
+    fimo_matched = load_fimo_matched_sites(args.peaks_bed, args.fimo_path)
+    print(f"  {len(fimo_matched)} matched sites")
 
-    if not chrom_data:
-        print("ERROR: No chromosome pickles found!")
-        sys.exit(1)
+    # 2. Build Abf1 composite data from training pickle
+    print("Building Abf1 composite...")
+    abf1_meth_rate, abf1_state_frac, abf1_fibers = build_abf1_data(args.train_pkl, fimo_matched)
 
-    # 1. Coverage analysis
-    coverage_analysis(chrom_data, outdir)
+    # 3. Load genome-wide results
+    print("Loading genome-wide results...")
+    results_dir = Path(args.results_dir)
+    chrom_data = {}
+    for pkl in sorted(results_dir.glob('hmm4_*.pkl')):
+        chrom = pkl.stem.replace('hmm4_', '')
+        print(f"  Loading {pkl.name}...")
+        with open(pkl, 'rb') as f:
+            data = pickle.load(f)
+        chrom_data[chrom] = data
 
-    # 2. Autocorrelation
-    autocorrelation_analysis(chrom_data, outdir)
+    # 4. Autocorrelation
+    print("Computing autocorrelation...")
+    lags_bp, autocorr = compute_autocorrelation(chrom_data)
 
-    # 3. Locus plot
-    locus_plot(chrom_data, outdir,
-               chrom=args.locus_chrom, region_start=args.locus_start,
-               region_end=args.locus_end, locus_name=args.locus_name)
+    # 5. Segment lengths
+    print("Computing segment lengths...")
+    seg_lengths = compute_segment_lengths(chrom_data)
+    for s in range(4):
+        name = {0: 'OPEN', 1: 'NUC', 2: 'LINKER', 3: 'TF_BOUND'}[s]
+        if len(seg_lengths[s]) > 0:
+            print(f"  {name}: n={len(seg_lengths[s]):,}, median={np.median(seg_lengths[s]):.0f}bp")
+
+    # 6. Locus data
+    print("Building locus data...")
+    locus_meth_rate, locus_fibers = build_locus_data(
+        chrom_data, args.locus_chrom, args.locus_start, args.locus_end)
+
+    # 7. Composite figure
+    print("Making composite figure...")
+    make_composite_figure(
+        args.tag, abf1_meth_rate, abf1_state_frac, abf1_fibers,
+        lags_bp, autocorr, seg_lengths,
+        locus_meth_rate, locus_fibers,
+        args.locus_chrom, args.locus_start, args.locus_end, args.locus_name,
+        outdir)
 
     print("\nDone!")
 
