@@ -1,6 +1,6 @@
 # FiberSeq HMM: Single-Fiber Chromatin State Caller
 
-A two-state Hidden Markov Model for segmenting single-fiber FiberSeq m6A data into **OPEN** (accessible) and **PROTECTED** (nucleosome/TF-bound) intervals.
+Hidden Markov Models for segmenting single-fiber FiberSeq m6A data into chromatin states. Supports a **2-state** model (OPEN / PROTECTED) and a **4-state** model (OPEN / NUCLEOSOME / LINKER / TF_BOUND).
 
 ## Rationale
 
@@ -9,6 +9,15 @@ FiberSeq uses m6A-Tracer to methylate accessible adenines on individual chromati
 ## Model
 
 **States:** OPEN (0) and PROTECTED (1)
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    OPEN --> PROTECTED: 1 - exp(-d/λ)
+    PROTECTED --> OPEN: 1 - exp(-d/λ)
+    OPEN --> OPEN: exp(-d/λ)
+    PROTECTED --> PROTECTED: exp(-d/λ)
+```
 
 **Observations:** Binary methylation calls (0/1) at each observable adenine position (Watson A or Crick T on the reference strand).
 
@@ -152,7 +161,75 @@ The composite shows classic GRF (general regulatory factor) architecture:
 - **Flanking nucleosome positioning** visible as periodic dips in accessibility at ~150bp intervals
 - **Single-fiber sorting** (by center openness) reveals heterogeneity: most fibers are open at Abf1 sites, but a fraction are fully protected
 
-The two-state model cannot distinguish TF-bound from accessible linker -- both are called OPEN. The footprint dip at the motif center demonstrates that a three-state model (OPEN / NUCLEOSOME / TF-BOUND) is needed to properly resolve TF occupancy on individual fibers.
+The two-state model cannot distinguish TF-bound from accessible linker -- both are called OPEN. The footprint dip at the motif center demonstrates that a multi-state model is needed to properly resolve TF occupancy on individual fibers.
+
+## 4-state model: OPEN / NUCLEOSOME / LINKER / TF_BOUND
+
+### Motivation
+
+The 2-state model conflates all accessible chromatin (NDRs, linkers between nucleosomes) into OPEN, and all protection (nucleosomes, TF binding) into PROTECTED. To resolve TF footprints and distinguish linker DNA from NDRs, we extended to 4 states:
+
+| State | Methylation | Dwell time | Represents |
+|-------|-------------|------------|------------|
+| OPEN | High (k-mer x enrichment) | ~100bp | Accessible chromatin (NDRs) |
+| NUCLEOSOME | Low (~0.02) | 147bp (fixed) | Histone-wrapped DNA |
+| LINKER | Moderate (k-mer x linker_enrichment) | ~15bp | Accessible DNA between nucleosomes |
+| TF_BOUND | Low (~0.007) | ~20bp | Transcription factor footprint |
+
+### Topology
+
+Transition constraints prevent biologically implausible state sequences:
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    OPEN --> LINKER: λ_open
+    LINKER --> OPEN: λ_linker
+    LINKER --> NUC: λ_linker
+    NUC --> LINKER: λ_nuc
+    OPEN --> TF_BOUND: λ_open
+    TF_BOUND --> OPEN: λ_tf
+
+    note right of NUC
+        λ_nuc = 147bp (fixed)
+    end note
+    note left of TF_BOUND
+        λ_tf = 20bp
+    end note
+```
+
+LINKER bridges the accessible and nucleosome regimes — there is no direct OPEN-NUC transition. TF_BOUND sits exclusively within accessible regions — no NUC-TF or LINKER-TF transitions. This prevents short nucleosome calls inside NDRs and keeps TF calls confined to accessible regions.
+
+### Training
+
+Trained at 130 high-confidence Abf1 binding sites (ChExMix score=1000) using fibers spanning ±500bp from motif center. All four lambda parameters are **fixed** (lam_nuc=147, lam_open=100, lam_linker=15, lam_tf=20); Baum-Welch learns emission parameters (open_enrichment, linker_enrichment, p_meth_nuc, p_meth_tf) and mixing probabilities (p_nuc_to_linker, p_open_to_tf).
+
+Three QC variants were tested with different per-fiber m6A rate filters (qc_all: rate >= 0.05; qc_p10p90: rate in 10th-90th percentile; qc_p25p75: rate in 25th-75th percentile). Nucleosome segmentation is consistent across all three. TF segment counts vary across variants, but no formal statistical comparison was performed — the differences may reflect optimizer sensitivity rather than real signal.
+
+### Genome-wide results
+
+Applied trained parameters via Viterbi decoding to all 16 chromosomes (377k-936k fibers depending on QC variant). The composite figure below (qc_all variant, chrI-XI) shows:
+
+![4-state composite qc_all](images/composite_4state_qc_all.png)
+
+**Panel A — Abf1 raw m6A composite:** Two-lobed NDR flanking the motif center, consistent with 2-state results.
+
+**Panel B — HMM state calls at Abf1 sites:** Fibers in random order. Clear NDR (green OPEN/LINKER) surrounding positioned nucleosomes (blue). The motif center shows mostly OPEN, not TF_BOUND — the model struggles to call TF footprints (see below).
+
+**Panel C — Nucleosome protection autocorrelation:** First peak at **170bp** (nucleosome repeat length) with harmonics at 340bp, 510bp. Consistent across all QC variants and with 2-state results (~174bp).
+
+**Panel D — Segment length distributions:** NUC median=128bp (mode near 147bp core), OPEN median=74bp, LINKER median=20bp, TF_BOUND median=52bp.
+
+**Panels E-G — ERV46 locus (chrI:61,000-63,000):** Raw m6A and HMM states at a specific locus. Clear nucleosome array with positioned nucleosomes and accessible regions between them.
+
+### TF detection: open problem
+
+The main limitation of the 4-state model is unreliable TF_BOUND detection. NUC and TF_BOUND have nearly identical emissions (both low methylation); the only discriminating signal is dwell time (short vs long protected segments), which is weak. The mixing probability p_open_to_tf is sensitive to initialization and often gets stuck at its lower bound during Baum-Welch.
+
+Potential directions:
+- **Motif-informed transition priors** — boost p_open_to_tf at positions near known motif sites (FIMO)
+- **Posterior decoding** — forward-backward posteriors may reveal TF signal where Viterbi won't commit
+- **K-mer-aware TF emissions** — TF footprints protect specific adenines in motif sequences with distinctive k-mer contexts, which could help distinguish TF from nucleosome protection
 
 ## Test region
 
@@ -179,18 +256,23 @@ python run_kmer_hmm.py
 
 ```
 fiberseq_hmm/
-  emissions.py    — 1-mer and 5-mer emission models
-  hmm.py          — Forward, backward, Viterbi, Baum-Welch (scipy-vectorized, log-space)
-  transitions.py  — Fixed and distance-dependent transition matrices
+  emissions.py    — Emission models (1-mer, 5-mer, 2/3/4-state)
+  hmm.py          — Forward, backward, Viterbi, Baum-Welch (log-space, N-state generic core)
+  transitions.py  — Distance-dependent transition matrices (2/3/4-state with topology)
   strand.py       — Watson A / Crick T position enumeration
   simulate.py     — Synthetic fiber generator for testing
   io.py           — Load fibers from parquet + FASTA with optional k-mer rates
-run_whole_chrom.py  — Whole-chromosome Baum-Welch training + Viterbi decoding
-run_predict_genome.py — Genome-wide Viterbi prediction using learned parameters
+run_abf1_train_4state_separate.py  — 4-state Baum-Welch training at Abf1 sites
+run_predict_genome_4state.py       — Genome-wide 4-state Viterbi prediction
+run_genome_analysis_4state.py      — Composite analysis: autocorrelation, segments, locus plots
+plot_fiber_states.py               — Fiber heatmap visualization with FIMO strand matching
+run_whole_chrom.py                 — 2-state whole-chromosome training + Viterbi decoding
+run_predict_genome.py              — 2-state genome-wide prediction
 tests/
+  test_4state.py  — 4-state emissions, transitions, topology, roundtrip simulation
   test_strand.py  — Position enumeration and observation vectors
   test_hmm.py     — Forward/backward correctness, hand-computed values
-  test_roundtrip.py — Simulate -> Baum-Welch -> parameter recovery
+  test_roundtrip.py — 2-state simulate -> Baum-Welch -> parameter recovery
 ```
 
 ## Dependencies
@@ -199,8 +281,10 @@ tests/
 
 ## Next steps
 
-1. **Three-state model: OPEN / NUCLEOSOME / TF-BOUND** — The two-state model cannot distinguish TF footprints from accessible linker, since both are called OPEN. Adding a TF-BOUND state (short protected segments ~10-20bp flanked by accessible regions, with distinct emission parameters) would enable direct detection of TF occupancy on individual fibers. This is the key step toward [RoboCOP](https://academic.oup.com/nar/article/49/14/7925/6320408)-style multi-factor chromatin occupancy modeling on single molecules.
+1. **Improve TF detection** — motif-informed transition priors, posterior decoding, or k-mer-aware TF emissions (see [HANDOFF.md](HANDOFF.md) for details)
 2. **TSS composite plot** — aggregate all TSSs genome-wide to show NDR + phased nucleosome array
-3. ~~**Whole-chromosome training**~~ — done (chrIII, 106k fibers, lambda=97.5bp)
-4. ~~**Genome-wide prediction**~~ — done (1.47M fibers, 16 chromosomes, ~65x coverage)
-5. ~~**Abf1 footprint validation**~~ — done (128 sites, 21k spanning fibers, clear NDR + flanking nucleosomes)
+3. **Formal QC variant comparison** — held-out log-likelihood or bootstrap to determine if fiber quality filtering meaningfully affects results
+4. ~~**4-state model**~~ — done (OPEN/NUC/LINKER/TF_BOUND with topology constraints)
+5. ~~**Whole-chromosome training**~~ — done (chrIII, 106k fibers, lambda=97.5bp)
+6. ~~**Genome-wide prediction**~~ — done (2-state: 1.47M fibers; 4-state: 377k-936k fibers across QC variants)
+7. ~~**Abf1 footprint validation**~~ — done (128 sites, 21k spanning fibers, clear NDR + flanking nucleosomes)
