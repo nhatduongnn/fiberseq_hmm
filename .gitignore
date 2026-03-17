@@ -3,3 +3,9 @@ __pycache__/
 .venv/
 *.pkl
 .pytest_cache/
+*.png
+*.bam
+*.bai
+*.fasta
+*.fasta.fai
+data/

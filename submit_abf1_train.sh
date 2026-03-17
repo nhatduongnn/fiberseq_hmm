@@ -1,0 +1,16 @@
+#!/bin/bash
+#SBATCH --job-name=abf1_3state
+#SBATCH --output=abf1_3state_%j.out
+#SBATCH --error=abf1_3state_%j.err
+#SBATCH --time=24:00:00
+#SBATCH --mem=32G
+#SBATCH --cpus-per-task=8
+#SBATCH --partition=common
+
+export OMP_NUM_THREADS=8
+export OPENBLAS_NUM_THREADS=8
+
+BASE=/cwork/dmm29/fiberseq_hmm
+cd ${BASE}/fiberseq_hmm
+source .venv/bin/activate
+python -u run_abf1_train.py

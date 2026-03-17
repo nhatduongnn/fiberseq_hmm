@@ -1,0 +1,39 @@
+Experiment: Soft quality score emissions for 4-state HMM training
+Date: 2026-03-15
+
+== Goal ==
+Test whether using m6A quality scores as soft observations improves
+TF detection vs binary hard-threshold (MIN_QUAL=0.4) observations.
+
+== Change ==
+Instead of: obs = 1 if qual >= 0.4, else 0
+Now:        obs = qual (float 0.0-1.0) for calls with qual >= 0.4, else 0.0
+
+Emission probability becomes weighted average:
+  log P(obs|state) = q * log(p_meth_state) + (1-q) * log(1-p_meth_state)
+
+High-confidence calls (qual ~0.95) contribute nearly as much as binary 1.
+Low-confidence calls (qual ~0.45) contribute less, reducing noise from
+uncertain methylation calls.
+
+== Variants ==
+qc_all_soft:    spanning ±500bp, m6A rate >= 0.05,  soft qual
+qc_p10p90_soft: spanning ±500bp, m6A rate p10-p90,  soft qual
+qc_p25p75_soft: spanning ±500bp, m6A rate p25-p75,  soft qual
+
+== Controls (already submitted) ==
+qc_all:         same filters, binary observations (jobs 44217159)
+qc_p10p90:      same filters, binary observations (jobs 44217160)
+qc_p25p75:      same filters, binary observations (jobs 44217161)
+
+== Fixed model parameters (same as QC runs) ==
+lam_nuc=147, lam_open=100, lam_linker=15, lam_tf=20
+fix_lambdas=True, FLANK=500, SPAN_REQUIRED=500
+max_linker_ratio=0.6
+Topology: OPEN <-> LINKER <-> NUC, OPEN <-> TF <-> OPEN
+
+== What we're looking for ==
+- Does soft qual improve TF detection at Abf1 motif center?
+- Sharper/cleaner state boundaries on individual fibers?
+- Different learned enrichment or p_meth parameters?
+- Compare segment length distributions vs binary controls
